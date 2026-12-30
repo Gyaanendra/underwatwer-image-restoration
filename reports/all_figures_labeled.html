@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Labeled Figure Compendium — Decoupled State-Space Scanning for UIE</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 15mm 16mm 16mm 16mm;
+    @bottom-center {
+      content: "Page " counter(page) " of " counter(pages);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9pt;
+      color: #444444;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 10pt;
+    line-height: 1.4;
+    color: #111111;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+  }
+  .doc-header {
+    text-align: center;
+    border-bottom: 1.5px solid #000000;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .doc-header h1 {
+    font-size: 15pt;
+    margin: 0 0 4px 0;
+    color: #000000;
+  }
+  .doc-header p {
+    font-size: 9.5pt;
+    margin: 0;
+    color: #333333;
+  }
+  .fig-block {
+    border: 1px solid #cccccc;
+    padding: 10px 12px;
+    margin-bottom: 16px;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .fig-label {
+    font-size: 10.5pt;
+    font-weight: bold;
+    color: #000000;
+    margin-bottom: 2px;
+  }
+  .fig-file {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.5pt;
+    color: #555555;
+    margin-bottom: 8px;
+  }
+  .fig-block img {
+    width: 100%;
+    height: auto;
+    max-height: 105mm;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 8px auto;
+  }
+  .fig-desc {
+    font-size: 9.2pt;
+    color: #222222;
+    text-align: justify;
+    margin: 0;
+  }
+  .page-break {
+    page-break-before: always;
+    break-before: page;
+  }
+</style>
+</head>
+<body>
+
+  <div class="doc-header">
+    <h1>Labeled Figure Compendium: Decoupled State-Space Scanning for UIE</h1>
+    <p>Gyanendra Prakash (S24CSEU0771) &bull; Ankit Gupta (S24CSEU1062) &bull; Arnav Arora (S24CSEU1068) &bull; Bennett University</p>
+  </div>
+
+  <!-- Figure 1 -->
+  <div class="fig-block">
+    <div class="fig-label">Figure 1: 10-Epoch LSUI Training Convergence &amp; Validation Trajectories</div>
+    <div class="fig-file">Source: reports/figures/training_curves.png</div>
+    <img src="figures/training_curves.png" alt="Figure 1: Training Curves">
+    <p class="fig-desc">
+      <strong>Caption:</strong> Training loss convergence and validation PSNR/SSIM progression over the fixed 10-epoch training budget on the LSUI dataset for WaterMamba and Hero-Mamba. Both architectures continue improving through epoch 10 (WaterMamba: 26.88, 27.01, 27.27&thinsp;dB; Hero-Mamba: 23.75, 24.12, 24.36&thinsp;dB), establishing a fair fixed-budget comparison.
+    </p>
+  </div>
+
+  <!-- Figure 2 -->
+  <div class="fig-block">
+    <div class="fig-label">Figure 2: Grand Benchmark Overview &mdash; LSUI Leaderboard, Parameter Footprint, and Latency</div>
+    <div class="fig-file">Source: reports/figures/final_grand_benchmark_overview.png</div>
+    <img src="figures/final_grand_benchmark_overview.png" alt="Figure 2: Grand Benchmark Overview">
+    <p class="fig-desc">
+      <strong>Caption:</strong> (A) Quantitative LSUI test PSNR leaderboard comparing prior literature baselines, Regime A (dense 1D), and Regime B (pooled 2D). (B) Parameter footprint (M) versus restoration fidelity (PSNR). (C) Scanning mechanism efficacy and measured single-image inference latency.
+    </p>
+  </div>
+
+  <!-- Figure 3 -->
+  <div class="fig-block page-break">
+    <div class="fig-label">Figure 3: 19-Variant Modular Ablation Benchmark Overview</div>
+    <div class="fig-file">Source: reports/figures/19_models_benchmark_overview.png</div>
+    <img src="figures/19_models_benchmark_overview.png" alt="Figure 3: 19 Models Ablation Overview">
+    <p class="fig-desc">
+      <strong>Caption:</strong> Multi-variant ablation summary across all 19 architectural configurations evaluated under the 25% LSUI split protocol (128&times;128, 5 epochs, batch size 4), highlighting Simplified Channel Attention (W-1a: 24.50&thinsp;dB, 150&thinsp;s/ep) and the orthogonal row-column spatial gate (H-1b: 22.67&thinsp;dB, 139&thinsp;s/ep).
+    </p>
+  </div>
+
+  <!-- Figure 4 -->
+  <div class="fig-block">
+    <div class="fig-label">Figure 4: Full-Scene Qualitative Visual Comparisons on LSUI Test Split</div>
+    <div class="fig-file">Source: reports/figures/final_real_image_comparisons.png</div>
+    <img src="figures/final_real_image_comparisons.png" alt="Figure 4: Real Image Comparisons">
+    <p class="fig-desc">
+      <strong>Caption:</strong> Visual restoration comparisons across coral-reef, turbid lionfish, and pelagic open-water LSUI test scenes, contrasting degraded inputs, Regime A (1D), Regime B (pooled 2D), ablation variants, and ground-truth references.
+    </p>
+  </div>
+
+  <!-- Figure 5 -->
+  <div class="fig-block page-break">
+    <div class="fig-label">Figure 5: Zoomed Texture &amp; Edge Detail Crops</div>
+    <div class="fig-file">Source: reports/figures/zoom_crops.png</div>
+    <img src="figures/zoom_crops.png" alt="Figure 5: Zoomed Detail Crops">
+    <p class="fig-desc">
+      <strong>Caption:</strong> High-magnification patch crops illustrating fine structural recovery (lionfish fin spines and pelagic seabed sand ripples), showing sharp fine-grained preservation under dense 1D scanning and mild off-axis smoothing under axis-aligned pooling.
+    </p>
+  </div>
+
+  <!-- Figure 6 -->
+  <div class="fig-block">
+    <div class="fig-label">Figure 6: Spectral RGB Channel Distributions (Coral-Reef Scene)</div>
+    <div class="fig-file">Source: reports/figures/final_rgb_histograms.png</div>
+    <img src="figures/final_rgb_histograms.png" alt="Figure 6: RGB Histograms">
+    <p class="fig-desc">
+      <strong>Caption:</strong> Normalized RGB pixel-intensity histograms on the coral-reef scene. Red-channel mean recovers from 31.4 (<i>R/B</i> = 0.19) in the degraded input to 118.4 (<i>R/B</i> = 0.82) after restoration, closely matching the ground-truth distribution (<i>R/B</i> = 0.83).
+    </p>
+  </div>
+
+  <!-- Figure 7 -->
+  <div class="fig-block page-break">
+    <div class="fig-label">Figure 7: Combined Patch Detail Analysis &amp; Spectral Histograms</div>
+    <div class="fig-file">Source: reports/figures/final_detail_analysis.png</div>
+    <img src="figures/final_detail_analysis.png" alt="Figure 7: Combined Detail Analysis">
+    <p class="fig-desc">
+      <strong>Caption:</strong> Composite visual analysis pairing zoomed structural texture crops (top) with coral-reef RGB spectral channel histograms (bottom) across baseline, pooled, and ablation checkpoints.
+    </p>
+  </div>
+
+</body>
+</html>

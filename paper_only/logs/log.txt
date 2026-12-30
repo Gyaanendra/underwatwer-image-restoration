@@ -1,0 +1,198 @@
+Microsoft Windows [Version 10.0.26300.10251]
+(c) Microsoft Corporation. All rights reserved.
+
+E:\sem5_project\paper_only>cd e:\sem5_project
+
+e:\sem5_project>conda activate aiml-cset312
+
+(aiml-cset312) e:\sem5_project>python paper_only\train_all.py --img_size 128 --batch_size 4 --epochs 10
+[CUDA-SSM Self-Check] Fwd max diff: 7.63e-06 | Bwd max rel diff: 5.02e-07
+[CUDA-SSM] Fast CUDA selective scan wired into WaterMamba & HeroMamba (scan_mode='1d').
+
+======================================================================
+[TRAIN] WM-1D | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[WM-1D] Ep 01/10 | loss=0.0804 | val_psnr=22.97 dB | val_ssim=0.8800 | 106.1s | vram=2.08 GB
+[WM-1D] Ep 02/10 | loss=0.0703 | val_psnr=22.99 dB | val_ssim=0.8896 | 106.7s | vram=2.08 GB
+[WM-1D] Ep 03/10 | loss=0.0654 | val_psnr=23.78 dB | val_ssim=0.8953 | 106.9s | vram=2.08 GB
+[WM-1D] Ep 04/10 | loss=0.0629 | val_psnr=23.84 dB | val_ssim=0.8996 | 106.8s | vram=2.08 GB
+[WM-1D] Ep 05/10 | loss=0.0607 | val_psnr=24.38 dB | val_ssim=0.9061 | 106.0s | vram=2.08 GB
+[WM-1D] Ep 06/10 | loss=0.0571 | val_psnr=24.38 dB | val_ssim=0.9076 | 106.5s | vram=2.08 GB
+[WM-1D] Ep 07/10 | loss=0.0537 | val_psnr=24.83 dB | val_ssim=0.9131 | 106.7s | vram=2.08 GB
+[WM-1D] Ep 08/10 | loss=0.0510 | val_psnr=25.00 dB | val_ssim=0.9137 | 106.5s | vram=2.08 GB
+[WM-1D] Ep 09/10 | loss=0.0481 | val_psnr=25.51 dB | val_ssim=0.9138 | 106.5s | vram=2.08 GB
+[WM-1D] Ep 10/10 | loss=0.0458 | val_psnr=25.41 dB | val_ssim=0.9138 | 106.7s | vram=2.08 GB
+
+======================================================================
+[TRAIN] WM-Pool | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[WM-Pool] Ep 01/10 | loss=0.0822 | val_psnr=22.96 dB | val_ssim=0.8737 | 26.6s | vram=1.32 GB
+[WM-Pool] Ep 02/10 | loss=0.0716 | val_psnr=22.89 dB | val_ssim=0.8892 | 26.6s | vram=1.32 GB
+[WM-Pool] Ep 03/10 | loss=0.0668 | val_psnr=23.63 dB | val_ssim=0.8979 | 26.4s | vram=1.32 GB
+[WM-Pool] Ep 04/10 | loss=0.0645 | val_psnr=23.88 dB | val_ssim=0.9005 | 26.6s | vram=1.32 GB
+[WM-Pool] Ep 05/10 | loss=0.0625 | val_psnr=23.82 dB | val_ssim=0.9032 | 26.5s | vram=1.32 GB
+[WM-Pool] Ep 06/10 | loss=0.0605 | val_psnr=24.06 dB | val_ssim=0.8986 | 26.4s | vram=1.32 GB
+[WM-Pool] Ep 07/10 | loss=0.0567 | val_psnr=24.53 dB | val_ssim=0.9099 | 26.2s | vram=1.32 GB
+[WM-Pool] Ep 08/10 | loss=0.0533 | val_psnr=24.61 dB | val_ssim=0.9113 | 26.3s | vram=1.32 GB
+[WM-Pool] Ep 09/10 | loss=0.0509 | val_psnr=25.16 dB | val_ssim=0.9143 | 26.1s | vram=1.32 GB
+[WM-Pool] Ep 10/10 | loss=0.0493 | val_psnr=25.10 dB | val_ssim=0.9144 | 26.1s | vram=1.32 GB
+
+======================================================================
+[TRAIN] W-B | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[W-B] Ep 01/10 | loss=0.0881 | val_psnr=22.12 dB | val_ssim=0.8516 | 28.3s | vram=1.44 GB
+[W-B] Ep 02/10 | loss=0.0745 | val_psnr=22.83 dB | val_ssim=0.8636 | 28.1s | vram=1.44 GB
+[W-B] Ep 03/10 | loss=0.0705 | val_psnr=22.43 dB | val_ssim=0.8289 | 28.3s | vram=1.44 GB
+[W-B] Ep 04/10 | loss=0.0669 | val_psnr=23.44 dB | val_ssim=0.8807 | 28.3s | vram=1.44 GB
+[W-B] Ep 05/10 | loss=0.0634 | val_psnr=23.49 dB | val_ssim=0.8836 | 28.3s | vram=1.44 GB
+[W-B] Ep 06/10 | loss=0.0600 | val_psnr=24.20 dB | val_ssim=0.8909 | 28.1s | vram=1.44 GB
+[W-B] Ep 07/10 | loss=0.0572 | val_psnr=24.35 dB | val_ssim=0.8858 | 28.3s | vram=1.44 GB
+[W-B] Ep 08/10 | loss=0.0535 | val_psnr=24.54 dB | val_ssim=0.9003 | 28.4s | vram=1.44 GB
+[W-B] Ep 09/10 | loss=0.0504 | val_psnr=24.97 dB | val_ssim=0.9033 | 28.2s | vram=1.44 GB
+[W-B] Ep 10/10 | loss=0.0487 | val_psnr=25.28 dB | val_ssim=0.9065 | 28.2s | vram=1.44 GB
+
+======================================================================
+[TRAIN] W-1a | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[W-1a] Ep 01/10 | loss=0.0823 | val_psnr=21.95 dB | val_ssim=0.8525 | 23.7s | vram=1.35 GB
+[W-1a] Ep 02/10 | loss=0.0703 | val_psnr=23.23 dB | val_ssim=0.8735 | 23.6s | vram=1.35 GB
+[W-1a] Ep 03/10 | loss=0.0666 | val_psnr=22.02 dB | val_ssim=0.8670 | 23.8s | vram=1.35 GB
+[W-1a] Ep 04/10 | loss=0.0632 | val_psnr=23.10 dB | val_ssim=0.8760 | 23.6s | vram=1.35 GB
+[W-1a] Ep 05/10 | loss=0.0594 | val_psnr=23.79 dB | val_ssim=0.8925 | 23.9s | vram=1.35 GB
+[W-1a] Ep 06/10 | loss=0.0561 | val_psnr=24.94 dB | val_ssim=0.9057 | 23.8s | vram=1.35 GB
+[W-1a] Ep 07/10 | loss=0.0524 | val_psnr=24.51 dB | val_ssim=0.9012 | 23.8s | vram=1.35 GB
+[W-1a] Ep 08/10 | loss=0.0495 | val_psnr=25.41 dB | val_ssim=0.9086 | 23.6s | vram=1.35 GB
+[W-1a] Ep 09/10 | loss=0.0471 | val_psnr=25.44 dB | val_ssim=0.9106 | 23.8s | vram=1.35 GB
+[W-1a] Ep 10/10 | loss=0.0450 | val_psnr=25.69 dB | val_ssim=0.9123 | 23.9s | vram=1.35 GB
+
+======================================================================
+[TRAIN] W-R2 | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[W-R2] Ep 01/10 | loss=0.0881 | val_psnr=22.13 dB | val_ssim=0.8511 | 28.3s | vram=1.40 GB
+[W-R2] Ep 02/10 | loss=0.0744 | val_psnr=22.81 dB | val_ssim=0.8603 | 28.2s | vram=1.40 GB
+[W-R2] Ep 03/10 | loss=0.0706 | val_psnr=22.52 dB | val_ssim=0.8291 | 28.2s | vram=1.40 GB
+[W-R2] Ep 04/10 | loss=0.0669 | val_psnr=23.52 dB | val_ssim=0.8816 | 28.3s | vram=1.40 GB
+[W-R2] Ep 05/10 | loss=0.0633 | val_psnr=23.64 dB | val_ssim=0.8842 | 28.3s | vram=1.40 GB
+[W-R2] Ep 06/10 | loss=0.0599 | val_psnr=24.21 dB | val_ssim=0.8914 | 28.2s | vram=1.40 GB
+[W-R2] Ep 07/10 | loss=0.0571 | val_psnr=24.31 dB | val_ssim=0.8876 | 28.4s | vram=1.40 GB
+[W-R2] Ep 08/10 | loss=0.0535 | val_psnr=24.54 dB | val_ssim=0.8997 | 28.2s | vram=1.40 GB
+[W-R2] Ep 09/10 | loss=0.0506 | val_psnr=24.97 dB | val_ssim=0.9035 | 28.1s | vram=1.40 GB
+[W-R2] Ep 10/10 | loss=0.0489 | val_psnr=25.26 dB | val_ssim=0.9062 | 28.3s | vram=1.40 GB
+
+======================================================================
+[TRAIN] HM-1D | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[HM-1D] Ep 01/10 | loss=0.3303 | val_psnr=20.75 dB | val_ssim=0.8663 | 35.6s | vram=0.90 GB
+[HM-1D] Ep 02/10 | loss=0.3024 | val_psnr=20.49 dB | val_ssim=0.8706 | 35.2s | vram=0.90 GB
+[HM-1D] Ep 03/10 | loss=0.2937 | val_psnr=21.38 dB | val_ssim=0.8774 | 35.3s | vram=0.90 GB
+[HM-1D] Ep 04/10 | loss=0.2871 | val_psnr=21.50 dB | val_ssim=0.8773 | 35.1s | vram=0.90 GB
+[HM-1D] Ep 05/10 | loss=0.2841 | val_psnr=21.45 dB | val_ssim=0.8797 | 35.0s | vram=0.90 GB
+[HM-1D] Ep 06/10 | loss=0.2771 | val_psnr=21.42 dB | val_ssim=0.8828 | 35.1s | vram=0.90 GB
+[HM-1D] Ep 07/10 | loss=0.2735 | val_psnr=22.25 dB | val_ssim=0.8897 | 35.1s | vram=0.90 GB
+[HM-1D] Ep 08/10 | loss=0.2687 | val_psnr=21.83 dB | val_ssim=0.8890 | 35.2s | vram=0.90 GB
+[HM-1D] Ep 09/10 | loss=0.2642 | val_psnr=19.71 dB | val_ssim=0.8732 | 35.3s | vram=0.90 GB
+[HM-1D] Ep 10/10 | loss=0.2622 | val_psnr=22.64 dB | val_ssim=0.8966 | 35.2s | vram=0.90 GB
+
+======================================================================
+[TRAIN] HM-Pool | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[HM-Pool] Ep 01/10 | loss=0.3446 | val_psnr=21.25 dB | val_ssim=0.8694 | 19.3s | vram=0.65 GB
+[HM-Pool] Ep 02/10 | loss=0.3010 | val_psnr=21.23 dB | val_ssim=0.8721 | 19.3s | vram=0.65 GB
+[HM-Pool] Ep 03/10 | loss=0.2938 | val_psnr=22.26 dB | val_ssim=0.8825 | 19.1s | vram=0.65 GB
+[HM-Pool] Ep 04/10 | loss=0.2861 | val_psnr=21.72 dB | val_ssim=0.8801 | 19.3s | vram=0.65 GB
+[HM-Pool] Ep 05/10 | loss=0.2784 | val_psnr=21.97 dB | val_ssim=0.8846 | 19.5s | vram=0.65 GB
+[HM-Pool] Ep 06/10 | loss=0.2733 | val_psnr=21.55 dB | val_ssim=0.8821 | 19.3s | vram=0.65 GB
+[HM-Pool] Ep 07/10 | loss=0.2659 | val_psnr=22.71 dB | val_ssim=0.8958 | 19.2s | vram=0.65 GB
+[HM-Pool] Ep 08/10 | loss=0.2595 | val_psnr=22.81 dB | val_ssim=0.9010 | 19.3s | vram=0.65 GB
+[HM-Pool] Ep 09/10 | loss=0.2577 | val_psnr=22.37 dB | val_ssim=0.8990 | 19.2s | vram=0.65 GB
+[HM-Pool] Ep 10/10 | loss=0.2518 | val_psnr=22.76 dB | val_ssim=0.9026 | 19.3s | vram=0.65 GB
+
+======================================================================
+[TRAIN] H-N1-SG | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[H-N1-SG] Ep 01/10 | loss=0.3256 | val_psnr=18.97 dB | val_ssim=0.8409 | 19.8s | vram=0.70 GB
+[H-N1-SG] Ep 02/10 | loss=0.3102 | val_psnr=21.63 dB | val_ssim=0.8640 | 19.7s | vram=0.70 GB
+[H-N1-SG] Ep 03/10 | loss=0.3108 | val_psnr=22.21 dB | val_ssim=0.8756 | 19.7s | vram=0.70 GB
+[H-N1-SG] Ep 04/10 | loss=0.3042 | val_psnr=21.26 dB | val_ssim=0.8693 | 19.6s | vram=0.70 GB
+[H-N1-SG] Ep 05/10 | loss=0.2914 | val_psnr=19.91 dB | val_ssim=0.8612 | 19.9s | vram=0.70 GB
+[H-N1-SG] Ep 06/10 | loss=0.2903 | val_psnr=20.53 dB | val_ssim=0.8478 | 19.8s | vram=0.70 GB
+[H-N1-SG] Ep 07/10 | loss=0.2859 | val_psnr=18.84 dB | val_ssim=0.8250 | 19.7s | vram=0.70 GB
+[H-N1-SG] Ep 08/10 | loss=0.2817 | val_psnr=21.18 dB | val_ssim=0.8727 | 19.7s | vram=0.70 GB
+[H-N1-SG] Ep 09/10 | loss=0.2794 | val_psnr=21.53 dB | val_ssim=0.8750 | 19.7s | vram=0.70 GB
+[H-N1-SG] Ep 10/10 | loss=0.2800 | val_psnr=21.32 dB | val_ssim=0.8744 | 20.0s | vram=0.70 GB
+
+======================================================================
+[TRAIN] H-N1-Ada | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[H-N1-Ada] Ep 01/10 | loss=0.3328 | val_psnr=20.70 dB | val_ssim=0.8572 | 20.8s | vram=0.76 GB
+[H-N1-Ada] Ep 02/10 | loss=0.3051 | val_psnr=20.77 dB | val_ssim=0.8650 | 20.6s | vram=0.76 GB
+[H-N1-Ada] Ep 03/10 | loss=0.2859 | val_psnr=21.90 dB | val_ssim=0.8828 | 20.6s | vram=0.76 GB
+[H-N1-Ada] Ep 04/10 | loss=0.2805 | val_psnr=22.18 dB | val_ssim=0.8847 | 20.5s | vram=0.76 GB
+[H-N1-Ada] Ep 05/10 | loss=0.2784 | val_psnr=22.50 dB | val_ssim=0.8886 | 20.6s | vram=0.76 GB
+[H-N1-Ada] Ep 06/10 | loss=0.2739 | val_psnr=22.51 dB | val_ssim=0.8897 | 20.7s | vram=0.76 GB
+[H-N1-Ada] Ep 07/10 | loss=0.2745 | val_psnr=22.37 dB | val_ssim=0.8865 | 20.5s | vram=0.76 GB
+[H-N1-Ada] Ep 08/10 | loss=0.2731 | val_psnr=22.65 dB | val_ssim=0.8895 | 20.5s | vram=0.76 GB
+[H-N1-Ada] Ep 09/10 | loss=0.2718 | val_psnr=22.59 dB | val_ssim=0.8896 | 20.4s | vram=0.76 GB
+[H-N1-Ada] Ep 10/10 | loss=0.2712 | val_psnr=22.63 dB | val_ssim=0.8905 | 20.5s | vram=0.76 GB
+
+======================================================================
+[TRAIN] H-D2 | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[H-D2] Ep 01/10 | loss=0.3371 | val_psnr=21.37 dB | val_ssim=0.8685 | 18.7s | vram=0.68 GB
+[H-D2] Ep 02/10 | loss=0.3036 | val_psnr=20.92 dB | val_ssim=0.8722 | 18.8s | vram=0.68 GB
+[H-D2] Ep 03/10 | loss=0.2889 | val_psnr=21.66 dB | val_ssim=0.8841 | 18.9s | vram=0.68 GB
+[H-D2] Ep 04/10 | loss=0.2735 | val_psnr=22.01 dB | val_ssim=0.8893 | 18.8s | vram=0.68 GB
+[H-D2] Ep 05/10 | loss=0.2584 | val_psnr=22.86 dB | val_ssim=0.8970 | 18.8s | vram=0.68 GB
+[H-D2] Ep 06/10 | loss=0.2504 | val_psnr=22.84 dB | val_ssim=0.8999 | 18.7s | vram=0.68 GB
+[H-D2] Ep 07/10 | loss=0.2436 | val_psnr=23.10 dB | val_ssim=0.9048 | 18.7s | vram=0.68 GB
+[H-D2] Ep 08/10 | loss=0.2376 | val_psnr=22.58 dB | val_ssim=0.9022 | 18.9s | vram=0.68 GB
+[H-D2] Ep 09/10 | loss=0.2339 | val_psnr=23.30 dB | val_ssim=0.9091 | 18.6s | vram=0.68 GB
+[H-D2] Ep 10/10 | loss=0.2310 | val_psnr=23.33 dB | val_ssim=0.9100 | 18.6s | vram=0.68 GB
+
+======================================================================
+[TRAIN] H-1b | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[H-1b] Ep 01/10 | loss=0.3441 | val_psnr=21.06 dB | val_ssim=0.8672 | 19.5s | vram=0.60 GB
+[H-1b] Ep 02/10 | loss=0.3003 | val_psnr=21.58 dB | val_ssim=0.8731 | 19.3s | vram=0.60 GB
+[H-1b] Ep 03/10 | loss=0.2935 | val_psnr=22.18 dB | val_ssim=0.8827 | 19.4s | vram=0.60 GB
+[H-1b] Ep 04/10 | loss=0.2858 | val_psnr=22.21 dB | val_ssim=0.8828 | 19.4s | vram=0.60 GB
+[H-1b] Ep 05/10 | loss=0.2792 | val_psnr=22.02 dB | val_ssim=0.8874 | 19.3s | vram=0.60 GB
+[H-1b] Ep 06/10 | loss=0.2736 | val_psnr=21.25 dB | val_ssim=0.8826 | 19.4s | vram=0.60 GB
+[H-1b] Ep 07/10 | loss=0.2660 | val_psnr=22.66 dB | val_ssim=0.8951 | 19.5s | vram=0.60 GB
+[H-1b] Ep 08/10 | loss=0.2603 | val_psnr=22.77 dB | val_ssim=0.8989 | 19.4s | vram=0.60 GB
+[H-1b] Ep 09/10 | loss=0.2590 | val_psnr=22.51 dB | val_ssim=0.8989 | 19.3s | vram=0.60 GB
+[H-1b] Ep 10/10 | loss=0.2534 | val_psnr=22.61 dB | val_ssim=0.9004 | 19.3s | vram=0.60 GB
+
+======================================================================
+[TRAIN] H-D3-Ada | img=128 | batch=4 | epochs=10 | FP32
+======================================================================
+[H-D3-Ada] Ep 01/10 | loss=0.3381 | val_psnr=20.89 dB | val_ssim=0.8682 | 20.5s | vram=0.70 GB
+[H-D3-Ada] Ep 02/10 | loss=0.3037 | val_psnr=21.03 dB | val_ssim=0.8720 | 20.3s | vram=0.70 GB
+[H-D3-Ada] Ep 03/10 | loss=0.2900 | val_psnr=21.48 dB | val_ssim=0.8828 | 20.4s | vram=0.70 GB
+[H-D3-Ada] Ep 04/10 | loss=0.2725 | val_psnr=21.73 dB | val_ssim=0.8883 | 20.5s | vram=0.70 GB
+[H-D3-Ada] Ep 05/10 | loss=0.2639 | val_psnr=22.70 dB | val_ssim=0.8968 | 20.4s | vram=0.70 GB
+[H-D3-Ada] Ep 06/10 | loss=0.2523 | val_psnr=22.53 dB | val_ssim=0.9017 | 20.5s | vram=0.70 GB
+[H-D3-Ada] Ep 07/10 | loss=0.2445 | val_psnr=22.75 dB | val_ssim=0.9034 | 20.6s | vram=0.70 GB
+[H-D3-Ada] Ep 08/10 | loss=0.2369 | val_psnr=23.50 dB | val_ssim=0.9091 | 20.6s | vram=0.70 GB
+[H-D3-Ada] Ep 09/10 | loss=0.2297 | val_psnr=23.54 dB | val_ssim=0.9092 | 20.4s | vram=0.70 GB
+[H-D3-Ada] Ep 10/10 | loss=0.2260 | val_psnr=23.83 dB | val_ssim=0.9116 | 20.5s | vram=0.70 GB
+
+(aiml-cset312) e:\sem5_project>python paper_only\evaluate_all.py --img_size 128
+[CUDA-SSM Self-Check] Fwd max diff: 7.63e-06 | Bwd max rel diff: 5.02e-07
+[CUDA-SSM] Fast CUDA selective scan wired into WaterMamba & HeroMamba (scan_mode='1d').
+[EVAL] LSUI-1000 test images: 100 | UIEB zero-shot images: 890
+[WM-1D   ] PSNR=25.20 | SSIM=0.9205 | PSNR_mm=28.48 | VRAM=2.08GB | Lat=25.7ms
+[WM-Pool ] PSNR=24.94 | SSIM=0.9227 | PSNR_mm=28.42 | VRAM=1.32GB | Lat=27.3ms
+[W-B     ] PSNR=24.88 | SSIM=0.9108 | PSNR_mm=28.02 | VRAM=1.44GB | Lat=29.1ms
+[W-1a    ] PSNR=25.61 | SSIM=0.9186 | PSNR_mm=28.87 | VRAM=1.35GB | Lat=15.8ms
+[W-R2    ] PSNR=24.91 | SSIM=0.9105 | PSNR_mm=28.09 | VRAM=1.40GB | Lat=29.5ms
+[HM-1D   ] PSNR=22.26 | SSIM=0.8961 | PSNR_mm=26.11 | VRAM=0.90GB | Lat=12.8ms
+[HM-Pool ] PSNR=22.13 | SSIM=0.9007 | PSNR_mm=26.45 | VRAM=0.65GB | Lat=11.6ms
+[H-N1-SG ] PSNR=21.22 | SSIM=0.8661 | PSNR_mm=25.41 | VRAM=0.70GB | Lat=11.9ms
+[H-N1-Ada] PSNR=22.30 | SSIM=0.8923 | PSNR_mm=25.87 | VRAM=0.76GB | Lat=14.0ms
+[H-D2    ] PSNR=22.91 | SSIM=0.9091 | PSNR_mm=27.44 | VRAM=0.68GB | Lat=11.5ms
+[H-1b    ] PSNR=22.17 | SSIM=0.8992 | PSNR_mm=26.42 | VRAM=0.60GB | Lat=11.0ms
+[H-D3-Ada] PSNR=23.73 | SSIM=0.9173 | PSNR_mm=27.25 | VRAM=0.70GB | Lat=13.5ms
+[SAVED] E:\sem5_project\paper_only\results\controlled_benchmark_results.csv
+
+(aiml-cset312) e:\sem5_project>

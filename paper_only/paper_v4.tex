@@ -1,0 +1,152 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite,amsmath,amssymb,graphicx,booktabs,array,xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{balance,capt-of}
+\setlength{\textfloatsep}{5pt plus 1pt minus 2pt}
+\setlength{\dbltextfloatsep}{5pt plus 1pt minus 2pt}
+\setlength{\floatsep}{4pt plus 1pt minus 1pt}
+\setlength{\dblfloatsep}{4pt plus 1pt minus 1pt}
+\setlength{\abovecaptionskip}{3pt}
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\dblfloatpagefraction}{0.6}
+\setcounter{dbltopnumber}{4}
+\begin{document}
+\title{Decoupled State-Space Scanning for Underwater Image Enhancement}
+\author{\IEEEauthorblockN{Gyanendra Prakash}\IEEEauthorblockA{\textit{Dept. of CSE, Bennett University}\\Enrollment: S24CSEU0771\\gyaanendrap@gmail.com}\and\IEEEauthorblockN{Ankit Gupta}\IEEEauthorblockA{\textit{Dept. of CSE, Bennett University}\\Enrollment: S24CSEU1062\\ankitgupta28922@gmail.com}\and\IEEEauthorblockN{Arnav Arora}\IEEEauthorblockA{\textit{Dept. of CSE, Bennett University}\\Enrollment: S24CSEU1068\\arnavarora539@gmail.com}}
+\maketitle
+\begin{abstract}
+Underwater images lose colour and contrast through absorption and scattering. Mamba-based state-space models can restore them, but they unroll each feature map into a sequence of all $L=HW$ pixels. In WaterMamba and Hero-Mamba we replace this dense scan with bidirectional scans over row and column means, used as a spatial gate. We retrained all 12 variants under one protocol on a 1,000-image LSUI subset and tested them without fine-tuning on 890 UIEB images. Pooled scanning stays within 0.26\,dB of dense scanning, uses 36.5\% and 27.8\% less training memory, and trains $4.0\times$ and $1.8\times$ faster per epoch, with similar latency. Larger gains come from other parts: Simplified Channel Attention adds 0.73\,dB in WaterMamba and almost halves latency, and a redesigned decoder adds 1.60\,dB in Hero-Mamba at the cost of more parameters and 1.9\,ms.
+\end{abstract}
+\begin{IEEEkeywords}
+underwater image enhancement, state-space models, Mamba, selective scan, directional pooling, ablation study
+\end{IEEEkeywords}
+\section{Introduction}
+Cameras are the main source of visual information for underwater inspection, seafloor mapping and habitat surveys. The water between the camera and the scene works against them. It absorbs long wavelengths first, so red fades within a few metres, and it scatters light back into the lens, which lowers contrast. The result is the familiar cyan-blue, hazy photograph, which is hard to interpret for both people and downstream vision systems~\cite{funie,uieb}.
+
+Correcting such an image needs context from well beyond a pixel's neighbourhood, because colour cast and veiling light change gradually across the frame. Convolutional networks see only a local window at each layer, and Transformers model global context at a cost that grows quadratically with the number of pixels. SSMs, and Mamba in particular, offer a third option with linear cost~\cite{mamba}. WaterMamba~\cite{wm} and Hero-Mamba~\cite{hm} have brought this idea to underwater image enhancement (UIE).
+
+An SSM, however, reads a one-dimensional sequence. To use it on an image, these networks unroll each $H\times W$ feature map along several pixel paths, each of length $HW$. The recurrence must then step through every pixel in order, which costs memory and training time. Much of the degradation it is asked to correct varies smoothly. This suggests a simple question: \emph{if we summarise the feature map by its row means and column means and scan only those, how much restoration quality do we lose?}
+
+A second question follows. A complete UIE network contains more than its spatial scan: channel mixing, gating, normalization and feed-forward layers all affect the result. If the dense spatial scan can be shortened cheaply, \emph{which of these other parts decides the final quality?} We answer both questions with one experiment in which every model is trained and tested in the same way. Our contributions are:
+
+\begin{itemize}\item \textbf{A decoupled directional scan.} Two bidirectional SSM scans over row and column mean profiles, of length $H$ and $W$, replace the dense scan of length $HW$.
+\item \textbf{A like-for-like comparison.} Dense and pooled scanning are compared in two architectures on restoration quality, memory, training time, latency and zero-shot transfer.
+\item \textbf{A controlled ablation.} Variants against matched pooled baselines show that channel attention and decoder design move PSNR far more than the choice between dense and pooled scanning.
+\end{itemize}
+\section{Related Work}
+\textbf{Underwater image enhancement.} Physics-based methods estimate transmission and background light and invert the image formation model, for example with the underwater dark channel prior~\cite{udcp} or Sea-thru~\cite{seathru}. Learned methods such as U-GAN~\cite{ugan}, FUnIE-GAN~\cite{funie} and CE-VAE~\cite{cevae} map a degraded image directly to an enhanced one, and the U-shape Transformer~\cite{ushape} adds global attention. LSUI~\cite{ushape,lsui} and UIEB~\cite{uieb} are widely used paired benchmarks.
+
+\textbf{Visual state-space models.} Vision Mamba~\cite{vim} and VMamba~\cite{vmamba} adapt Mamba to images by scanning in several directions. WaterMamba stacks blocks that combine a Spatial Omnidirectional Selective Scan (SOSS) along four paths, a channel scan (CCOSS) that already works on pooled descriptors, and a multi-scale feed-forward network~\cite{wm}. Hero-Mamba applies four-way 2D selective scans (SS2D) to both the RGB image and its Fourier components, and adds a background-light prior~\cite{hm}.
+
+\textbf{Axis-wise summaries.} Strip pooling~\cite{strip}, coordinate attention~\cite{coordatt} and axial attention~\cite{axial} all exploit image axes. We borrow the same intuition but run a selective SSM over the two pooled profiles, and use the result in place of a dense SSM scan.
+
+\section{Proposed Method}
+\subsection{Image Formation and Motivation}
+Underwater image formation is commonly described by the Jaffe--McGlamery model~\cite{mcglamery,jaffe}:
+
+\begin{equation}I_c(x)=J_c(x)\,t_c(x)+B_c\bigl(1-t_c(x)\bigr),\end{equation}
+where $I_c$ is the observed channel, $J_c$ the clean scene, $B_c$ the background light and $t_c(x)=e^{-\beta_c d(x)}$ the transmission over distance $d(x)$. Depth and illumination often change gradually along image axes; we treat this as a working hypothesis that motivates axis-wise summaries.
+
+\subsection{Selective State-Space Recurrence}
+An SSM carries a hidden state along a sequence; after discretization,
+
+\begin{equation}h_t=\bar{A}_t h_{t-1}+\bar{B}_t u_t,\qquad y_t=C_t h_t+D u_t,\end{equation}
+where $u_t$ is the input, $h_t$ the state, $\bar{A}_t=\exp(\Delta_t A)$, and $\bar{B}_t$ is the matching discretized input matrix. Mamba is \emph{selective} because the step size $\Delta_t$, $B_t$ and $C_t$ are predicted from the input itself~\cite{mamba}.
+
+\subsection{Regime A: Dense Scanning}
+The baseline follows the original networks~\cite{wm,hm}. A feature map $X\in\mathbb{R}^{C\times H\times W}$ is flattened along four directions into sequences of $L=HW$ tokens, each is processed by the recurrence, and the outputs are merged.
+
+\subsection{Regime B: Decoupled Directional Scanning}
+We first average the features along each spatial axis:
+
+\begin{equation}\begin{split}\mu_{r}(c,h)=\frac{1}{W}\sum_{w=1}^{W}X(c,h,w),\\ \mu_{c}(c,w)=\frac{1}{H}\sum_{h=1}^{H}X(c,h,w).\end{split}\end{equation}
+The row profile $\mu_r$ has length $H$ and the column profile $\mu_c$ has length $W$. Each is scanned in both directions, so that every position can receive information from both sides. The two outputs are expanded back to $H\times W$, added, and passed through a sigmoid to gate the original features:
+
+\begin{equation}\hat{X}=X\odot\sigma\bigl(\mathrm{Expand}(Y_{row})+\mathrm{Expand}(Y_{col})\bigr).\end{equation}
+For $H=W=N$, each scan path shrinks from $N^2$ tokens to $N$, while $X$ itself passes through and is only re-weighted. In WaterMamba we replace SOSS and keep CCOSS. In Hero-Mamba we replace every SS2D module; in its Fourier branch pooling is purely sequence compression. Fig.~\ref{fig:method} contrasts the two regimes.
+
+\begin{figure}[!t]\centering\includegraphics[width=0.80\columnwidth]{method.png}\caption{Dense scanning (Regime A) and the decoupled directional scan (Regime B). Bi-SSM denotes a bidirectional selective scan.}\label{fig:method}\end{figure}
+\subsection{Ablation Variants}
+Ablations use pooled scanning and a matched baseline per family. \textbf{WaterMamba} variants use a four-level backbone of about 15\,M parameters: \emph{W-B} (baseline), \emph{W-1a} (CCOSS replaced by Simplified Channel Attention, SCA~\cite{nafnet}) and \emph{W-R2} (SSM recurrence replaced by a depthwise convolution, kernel 5). \textbf{Hero-Mamba} variants are compared with HM-Pool: \emph{H-N1-SG} and \emph{H-N1-Ada} (SimpleGate, adaptive gate), \emph{H-D2} (decoder layer normalization instead of batch normalization), \emph{H-1b} (row--column gate) and \emph{H-D3-Ada} (layer normalization, adaptive gating and residual scaling).
+
+\begin{figure*}[!t]\centering\includegraphics[width=\textwidth]{overview.png}\caption{All 12 variants. (A) LSUI test PSNR. (B) PSNR against single-image latency; marker area is proportional to peak training memory. (C) Zero-shot UIQM on UIEB. Blue: dense baselines; green: pooled; orange: best variant of each family.}\label{fig:overview}\end{figure*}
+\begin{figure*}[!t]\centering\includegraphics[width=0.85\textwidth]{visual.png}\caption{LSUI test scenes with per-image PSNR and SSIM.}\label{fig:visual}\end{figure*}
+\begin{figure*}[!t]\centering\includegraphics[width=0.71\textwidth]{uieb.png}\caption{Zero-shot results on two UIEB images with per-image UIQM and UCIQE.}\label{fig:uieb}\end{figure*}
+\begin{figure*}[!t]\centering\includegraphics[width=0.57\textwidth]{hist.png}\caption{RGB histograms for LSUI scene 50 of Fig.~3. Numbers in brackets are channel means.}\label{fig:hist}\end{figure*}
+\begin{figure*}[!t]\centering\captionof{table}{Controlled benchmark of 12 variants on the LSUI test set and zero-shot on UIEB. Bold marks the best value within each group.}\label{tab:main}
+\footnotesize\renewcommand{\arraystretch}{0.9}\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}llrrrrrrrr@{}}\toprule
+Family & Variant & Par. (M) & Mem. (GB)$\downarrow$ & PSNR (dB)$\uparrow$ & SSIM$\uparrow$ & $\mathrm{PSNR}_{mm}$ (dB)$\uparrow$ & Lat. (ms)$\downarrow$ & UIQM$\uparrow$ & UCIQE$\uparrow$\\\midrule
+WaterMamba (main) & WM-1D (Regime A) & 9.77 & 2.08 & \textbf{25.20} & 0.9205 & \textbf{28.48} & \textbf{25.7} & \textbf{0.854} & \textbf{0.401}\\
+ & WM-Pool (Regime B) & 9.77 & \textbf{1.32} & 24.94 & \textbf{0.9227} & 28.42 & 27.3 & 0.835 & 0.399\\\midrule
+WaterMamba (ablation) & W-B (pooled base) & 15.24 & 1.44 & 24.88 & 0.9108 & 28.02 & 29.1 & 0.859 & 0.398\\
+ & W-1a (SCA) & 15.12 & \textbf{1.35} & \textbf{25.61} & \textbf{0.9186} & \textbf{28.87} & \textbf{15.8} & \textbf{0.861} & \textbf{0.405}\\
+ & W-R2 (1D DWConv) & 15.24 & 1.40 & 24.91 & 0.9105 & 28.09 & 29.5 & 0.855 & 0.397\\\midrule
+Hero-Mamba (main) & HM-1D (Regime A) & 3.37 & 0.90 & \textbf{22.26} & 0.8961 & 26.11 & 12.8 & 0.797 & 0.381\\
+ & HM-Pool (Regime B) & 3.37 & \textbf{0.65} & 22.13 & \textbf{0.9007} & \textbf{26.45} & \textbf{11.6} & \textbf{0.832} & \textbf{0.389}\\\midrule
+Hero-Mamba (ablation) & H-N1-SG (SimpleGate) & 5.06 & 0.70 & 21.22 & 0.8661 & 25.41 & 11.9 & 0.715 & 0.356\\
+ & H-N1-Ada (AdaGate) & 5.15 & 0.76 & 22.30 & 0.8923 & 25.87 & 14.0 & 0.757 & 0.372\\
+ & H-D2 (LayerNorm) & 3.37 & 0.68 & 22.91 & 0.9091 & \textbf{27.44} & 11.5 & 0.830 & 0.392\\
+ & H-1b (RC gate) & 3.37 & \textbf{0.60} & 22.17 & 0.8992 & 26.42 & \textbf{11.0} & 0.831 & 0.386\\
+ & H-D3-Ada (combined) & 5.15 & 0.70 & \textbf{23.73} & \textbf{0.9173} & 27.25 & 13.5 & \textbf{0.839} & \textbf{0.400}\\
+\bottomrule\end{tabular}\end{figure*}
+\section{Experimental Protocol}
+\textbf{Data.} A fixed 1,000-image subset of LSUI (seed 42) is split into 800 training, 100 validation and 100 test images at $128\times128$. Trained models are applied to the 890 UIEB images without fine-tuning.
+
+\textbf{Training.} All 12 variants use AdamW~\cite{adamw} ($\beta_1=0.9$, $\beta_2=0.999$, weight decay $10^{-4}$), an initial learning rate of $2\times10^{-4}$ with cosine decay to $10^{-6}$, batch size 4, FP32 precision and 10 epochs, on one RTX 4060 GPU. WaterMamba variants minimise the $\mathcal{L}_1$ loss. Hero-Mamba variants minimise $0.3\mathcal{L}_1+0.8\mathcal{L}_{ssim}+0.1\mathcal{L}_{vgg}$, following~\cite{hm}. Dense scans use a CUDA selective-scan kernel, so that Regime A is not handicapped by a slow loop.
+
+\textbf{Metrics.} We report PSNR and SSIM~\cite{ssim} on LSUI and UIQM and UCIQE on UIEB. The latter come from our implementation, whose scale differs from many published tables, so compare them only within this paper. To separate global brightness error from structural error, we also compute $\mathrm{PSNR}_{mm}$ after shifting each output to the mean of its reference.
+
+$\mathrm{PSNR}_{mm}$ is only a diagnostic. Memory is peak training memory; latency averages 20 single-image runs.
+
+\section{Results and Discussion}
+Fig.~\ref{fig:overview} summarises the 12 variants, and Table~\ref{tab:main} lists every metric.
+
+\subsection{What Does Pooled Scanning Cost?}
+In WaterMamba, pooling lowers PSNR from 25.20 to 24.94\,dB while SSIM rises from 0.9205 to 0.9227, the highest among all 12 models. Peak memory falls from 2.08 to 1.32\,GB and mean epoch time from 106.6 to 26.4\,s. In Hero-Mamba, PSNR moves from 22.26 to 22.13\,dB, SSIM rises from 0.8961 to 0.9007, memory falls from 0.90 to 0.65\,GB and an epoch takes 19.3 instead of 35.2\,s. The savings appear mainly in training: at inference, pooled WaterMamba is slightly slower (27.3 against 25.7\,ms) and pooled Hero-Mamba slightly faster (11.6 against 12.8\,ms), so we claim no general inference speed-up.
+
+\subsection{Channel Mixing Matters in WaterMamba}
+W-1a gives the highest PSNR in the study, 25.61\,dB. Against its matched baseline W-B it gains 0.73\,dB and cuts latency from 29.1 to 15.8\,ms. Its PSNR is also 0.41\,dB above the dense WM-1D, although its SSIM is slightly lower (0.9186 against 0.9205) and the two use different backbones, so this second comparison is not a like-for-like one.
+
+W-R2 is equally informative. With a depthwise convolution in place of the SSM recurrence it reaches 24.91\,dB, essentially the same as W-B at 24.88\,dB. In this setting, the recurrence over short pooled profiles brings no measurable benefit over a small convolution. The gain of W-1a, by contrast, comes from changing how channels are mixed.
+
+\subsection{Decoder Design Matters in Hero-Mamba}
+Layer normalization in the decoder (H-D2) adds 0.78\,dB over HM-Pool with no extra parameters and no extra latency, and gives the best $\mathrm{PSNR}_{mm}$ of the family. Mean matching also raises PSNR by 3.14--3.48\,dB in WaterMamba and 3.52--4.53\,dB in Hero-Mamba, so much remaining error in every model is a global brightness shift. Gating alone helps much less: SimpleGate loses 0.91\,dB and the adaptive gate gains 0.17\,dB. Combining layer normalization, adaptive gating and residual scaling (H-D3-Ada) gives 23.73\,dB, 1.60\,dB above HM-Pool and 1.47\,dB above dense HM-1D. This model is larger (5.15 against 3.37\,M parameters) and slower (13.5\,ms against 11.6 and 12.8\,ms), so it buys quality with some cost. The row--column gate H-1b leaves PSNR almost unchanged but has the lowest latency (11.0\,ms) and memory (0.60\,GB) of all variants.
+
+\subsection{Zero-Shot Transfer to UIEB}
+The UIEB results mostly support the same picture. W-1a scores highest (UIQM 0.861, UCIQE 0.405), and H-D3-Ada leads the Hero-Mamba family (0.839 and 0.400). The effect of pooling itself differs by architecture: it improves UIQM in Hero-Mamba (0.797 to 0.832) and lowers it in WaterMamba (0.854 to 0.835).
+
+\subsection{Qualitative Comparison}
+All six models in Fig.~\ref{fig:visual} remove most of the green cast, but the best one changes by scene. The WaterMamba outputs show a faint grid in smooth water, and HM-Pool shows a vertical band on scene 50, possibly from its column-wise gate. In Fig.~\ref{fig:uieb}, Hero-Mamba leans red on the first image, and on the green image every model raises UIQM but lowers UCIQE. In Fig.~\ref{fig:hist}, mean red rises from 5 to 94--121 (reference 131), with W-1a closest in red-to-blue ratio (0.95 against 1.11).
+
+\section{Limitations}
+Images are $128\times128$, training stops at 10 epochs, and each model had one seed and 100 test images, so differences of a few tenths of a decibel should be read as ties. Absolute scores are not comparable with full-resolution results. Residual scaling was not ablated alone, pretrained background-light weights were unavailable, the artifacts are untraced, and diagonal structure was not studied.
+
+\section{Conclusion}
+In our controlled setting, row and column scans stay within 0.26\,dB of dense scanning with less training memory and time, while channel attention and decoder design bring the larger gains. Next steps are full-resolution training, repeated seeds and diagonal profiles. Code and logs are at~\cite{repo}.
+
+\clearpage\begin{thebibliography}{23}
+\bibitem{wm} M.~Guan \emph{et al.}, ``WaterMamba: Visual state space model for underwater image enhancement,'' arXiv:2405.08419, 2024.
+\bibitem{hm} T.~Pokuri and S.~Rai, ``Hero-Mamba: Mamba-based dual domain learning for underwater image enhancement,'' arXiv:2604.16266, 2026.
+\bibitem{mamba} A.~Gu and T.~Dao, ``Mamba: Linear-time sequence modeling with selective state spaces,'' arXiv:2312.00752, 2024.
+\bibitem{vim} L.~Zhu \emph{et al.}, ``Vision Mamba: Efficient visual representation learning with bidirectional state space model,'' in \emph{Proc.\ ICML}, 2024.
+\bibitem{vmamba} Y.~Liu \emph{et al.}, ``VMamba: Visual state space model,'' arXiv:2401.10166, 2024.
+\bibitem{ushape} L.~Peng, C.~Zhu, and L.~Bian, ``U-shape transformer for underwater image enhancement,'' \emph{IEEE Trans.\ Image Process.}, vol.~32, pp.~3066--3079, 2023.
+\bibitem{cevae} R.~Pucci and N.~Martinel, ``CE-VAE: Capsule enhanced variational autoencoder for underwater image enhancement,'' arXiv:2406.01294, 2024.
+\bibitem{ugan} C.~Fabbri, M.~J.~Islam, and J.~Sattar, ``Enhancing underwater imagery using generative adversarial networks,'' in \emph{Proc.\ IEEE ICRA}, 2018.
+\bibitem{funie} M.~J.~Islam, Y.~Xia, and J.~Sattar, ``Fast underwater image enhancement for improved visual perception,'' \emph{IEEE Robot.\ Autom.\ Lett.}, vol.~5, no.~2, pp.~3227--3234, 2020.
+\bibitem{nafnet} L.~Chen, X.~Chu, X.~Zhang, and J.~Sun, ``Simple baselines for image restoration,'' in \emph{Proc.\ ECCV}, 2022, pp.~17--33.
+\bibitem{mcglamery} B.~L.~McGlamery, ``A computer model for underwater camera systems,'' in \emph{Ocean Optics VI}, SPIE vol.~208, 1980, pp.~221--231.
+\bibitem{jaffe} J.~S.~Jaffe, ``Computer modeling and the design of optimal underwater imaging systems,'' \emph{IEEE J.\ Ocean.\ Eng.}, vol.~15, no.~2, pp.~101--111, 1990.
+\bibitem{ssim} Z.~Wang \emph{et al.}, ``Image quality assessment: From error visibility to structural similarity,'' \emph{IEEE Trans.\ Image Process.}, vol.~13, no.~4, pp.~600--612, 2004.
+\bibitem{adamw} I.~Loshchilov and F.~Hutter, ``Decoupled weight decay regularization,'' in \emph{Proc.\ ICLR}, 2019.
+\bibitem{udcp} P.~Drews Jr. \emph{et al.}, ``Transmission estimation in underwater single images,'' in \emph{Proc.\ ICCV Workshops}, 2013, pp.~825--830.
+\bibitem{seathru} D.~Akkaynak and T.~Treibitz, ``Sea-thru: A method for removing water from underwater images,'' in \emph{Proc.\ CVPR}, 2019, pp.~1682--1691.
+\bibitem{uieb} C.~Li \emph{et al.}, ``An underwater image enhancement benchmark dataset and beyond,'' \emph{IEEE Trans.\ Image Process.}, vol.~29, pp.~4376--4389, 2020.
+\bibitem{strip} Q.~Hou, L.~Zhang, M.-M.~Cheng, and J.~Feng, ``Strip pooling: Rethinking spatial pooling for scene parsing,'' in \emph{Proc.\ CVPR}, 2020.
+\bibitem{coordatt} Q.~Hou, D.~Zhou, and J.~Feng, ``Coordinate attention for efficient mobile network design,'' in \emph{Proc.\ CVPR}, 2021.
+\bibitem{axial} J.~Ho, N.~Kalchbrenner, D.~Weissenborn, and T.~Salimans, ``Axial attention in multidimensional transformers,'' arXiv:1912.12180, 2019.
+\bibitem{repo} G.~Prakash, A.~Gupta, and A.~Arora, ``Decoupled state-space scanning for underwater image enhancement,'' GitHub repository, 2026. [Online]. \url{https://github.com/Gyaanendra/under-watwer-image-restoration}
+\bibitem{lsui} L.~Peng, ``LSUI dataset and benchmark evaluation suite,'' 2023. [Online]. \url{https://lintaopeng.github.io/code/}
+\end{thebibliography}\end{document}

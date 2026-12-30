@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Final Project Presentation — Decoupled State-Space Scanning for UIE</title>
+<style>
+  @page {
+    size: 13.333in 7.5in;
+    margin: 0;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: Calibri, "Segoe UI", Arial, sans-serif;
+    color: #1a1a1a;
+    background: #ffffff;
+  }
+  .slide {
+    width: 13.333in;
+    height: 7.5in;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+    break-after: page;
+    background: #ffffff;
+  }
+  .slide:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  /* Classic Academic Header Bar */
+  .hdr {
+    background: #1b365d;
+    color: #ffffff;
+    padding: 0.28in 0.7in 0.24in 0.7in;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .hdr h2 {
+    margin: 0;
+    font-size: 24pt;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+  }
+  .hdr span {
+    font-size: 11pt;
+    color: #d0dce8;
+  }
+  .body {
+    padding: 0.42in 0.7in 0.55in 0.7in;
+  }
+  .ftr {
+    position: absolute;
+    bottom: 0.22in;
+    left: 0.7in;
+    right: 0.7in;
+    border-top: 1px solid #cccccc;
+    padding-top: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10pt;
+    color: #555555;
+  }
+  ul.pts {
+    margin: 0;
+    padding-left: 22px;
+    font-size: 14.5pt;
+    line-height: 1.55;
+  }
+  ul.pts li {
+    margin-bottom: 12px;
+  }
+  .two-col {
+    display: flex;
+    gap: 0.45in;
+    align-items: flex-start;
+  }
+  .col { flex: 1; }
+  .fig-box {
+    text-align: center;
+  }
+  .fig-box img {
+    max-width: 100%;
+    height: auto;
+    max-height: 4.9in;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto;
+    border: 1px solid #d4d4d4;
+  }
+  .fig-cap {
+    font-size: 10.5pt;
+    color: #444444;
+    margin-top: 7px;
+    text-align: center;
+  }
+  .eq {
+    border-top: 1px solid #999999;
+    border-bottom: 1px solid #999999;
+    background: #fafafa;
+    padding: 10px 16px;
+    margin: 14px 0;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 15pt;
+    text-align: center;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.5pt;
+    border-top: 2px solid #000000;
+    border-bottom: 2px solid #000000;
+  }
+  th, td {
+    padding: 7px 10px;
+    text-align: right;
+  }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align: left; }
+  thead th {
+    border-bottom: 1.5px solid #000000;
+    font-weight: bold;
+    background: #f5f5f5;
+  }
+  .sep td { border-top: 1px solid #888888; }
+  .b { font-weight: bold; color: #1b365d; }
+  .sub-h {
+    font-size: 15pt;
+    font-weight: bold;
+    color: #1b365d;
+    border-bottom: 1px solid #1b365d;
+    padding-bottom: 3px;
+    margin: 0 0 10px 0;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== SLIDE 1: TITLE SLIDE ==================== -->
+<div class="slide" style="display:flex; flex-direction:column; justify-content:space-between;">
+  <div style="background:#1b365d; height: 0.38in; width:100%;"></div>
+
+  <div style="padding: 0 1.0in; text-align:center;">
+    <div style="font-size: 13pt; color: #1b365d; font-weight: bold; letter-spacing: 0.8px; margin-bottom: 14px;">
+      BENNETT UNIVERSITY &bull; DEPARTMENT OF COMPUTER SCIENCE &amp; ENGINEERING
+    </div>
+    <hr style="border:none; border-top: 2px solid #1b365d; width: 82%; margin: 0 auto 22px auto;">
+    <h1 style="font-family: Georgia, serif; font-size: 34pt; line-height: 1.2; margin: 0 0 16px 0; color: #111111;">
+      Decoupled State-Space Scanning for<br>Underwater Image Enhancement
+    </h1>
+    <p style="font-size: 15pt; color: #444444; margin: 0 0 22px 0;">
+      Semester V &mdash; Final Project Presentation
+    </p>
+    <hr style="border:none; border-top: 1px solid #999999; width: 60%; margin: 0 auto 24px auto;">
+    <div style="font-size: 14pt; color: #111111; font-weight: 600;">
+      Gyanendra Prakash (S24CSEU0771) &nbsp;&bull;&nbsp; Ankit Gupta (S24CSEU1062) &nbsp;&bull;&nbsp; Arnav Arora (S24CSEU1068)
+    </div>
+    <div style="font-size: 11.5pt; color: #555555; margin-top: 8px;">
+      December 2026 &nbsp;|&nbsp; github.com/Gyaanendra/under-watwer-image-restoration
+    </div>
+  </div>
+
+  <div style="background:#1b365d; height: 0.16in; width:100%;"></div>
+</div>
+
+<!-- ==================== SLIDE 2: OUTLINE ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>Presentation Outline</h2><span>Overview</span></div>
+  <div class="body" style="padding-top: 0.55in;">
+    <div class="two-col">
+      <div class="col">
+        <div class="sub-h">Part I: Motivation &amp; Method</div>
+        <ul class="pts">
+          <li><strong>1. Underwater Image Degradation:</strong> Jaffe&ndash;McGlamery physics and red-channel attenuation.</li>
+          <li><strong>2. Mamba Serialization Bottleneck:</strong> 65,536-token flattening in WaterMamba &amp; Hero-Mamba.</li>
+          <li><strong>3. Proposed Regime B:</strong> Decoupled 256-token row &amp; column SSM scans with spatial gating.</li>
+          <li><strong>4. Training Protocol &amp; Losses:</strong> Unified 10-epoch LSUI setup and FP32-safe objectives.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="sub-h">Part II: Evaluation &amp; Findings</div>
+        <ul class="pts">
+          <li><strong>5. LSUI Benchmark:</strong> 98.6% PSNR retention and 34%&ndash;40% training VRAM reduction.</li>
+          <li><strong>6. Zero-Shot UIEB Transfer:</strong> 98.7% retention across 890 unseen underwater scenes.</li>
+          <li><strong>7. Qualitative &amp; 19-Variant Ablations:</strong> SCA, DWConv, LayerNorm, and RC spatial gate.</li>
+          <li><strong>8. Limitations &amp; Future Work:</strong> Latency trade-offs and diagonal projections.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>2 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 3: PROBLEM & PHYSICS ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>Underwater Image Degradation &amp; Spectral Loss</h2><span>Section 1</span></div>
+  <div class="body">
+    <div class="two-col" style="align-items:center;">
+      <div class="col">
+        <div class="eq">
+          <i>I<sub>c</sub></i>(<i>x</i>) = <i>J<sub>c</sub></i>(<i>x</i>)<i>t<sub>c</sub></i>(<i>x</i>) + <i>B<sub>c</sub></i>(1 &minus; <i>t<sub>c</sub></i>(<i>x</i>)), &nbsp; <i>t<sub>c</sub></i>(<i>x</i>) = exp(&minus;<i>&beta;<sub>c</sub> d</i>(<i>x</i>))
+        </div>
+        <ul class="pts" style="font-size:13.5pt;">
+          <li><strong>Wavelength-Dependent Absorption:</strong> Red light (650&ndash;700&thinsp;nm) attenuates within a few metres, producing cyan-blue colour casts and low contrast.</li>
+          <li><strong>Axis-Structured Distortion:</strong> Vertical coordinates follow water-column depth; horizontal coordinates follow strobe falloff.</li>
+          <li><strong>Restoration Goal:</strong> Recover balanced RGB channel distributions and fine structural detail globally.</li>
+        </ul>
+      </div>
+      <div class="col fig-box">
+        <img src="figures/final_rgb_histograms.png" alt="Spectral RGB Histograms">
+        <div class="fig-cap">Coral-reef RGB channel distributions: red-channel mean recovers from 31.4 (<i>R/B</i> = 0.19) to 118.4 (<i>R/B</i> = 0.82).</div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>3 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 4: MOTIVATION & BACKBONES ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>Motivation: The 65,536-Token Serialization Bottleneck</h2><span>Section 2</span></div>
+  <div class="body">
+    <div class="two-col">
+      <div class="col">
+        <div class="sub-h">WaterMamba (WM)</div>
+        <ul class="pts" style="font-size:13.5pt;">
+          <li>Stacks Spatial-Channel Omnidirectional Selective Scan (SCOSS) blocks.</li>
+          <li><strong>SOSS:</strong> 4-direction dense pixel scan of length <i>L</i> = <i>HW</i> = 65,536 (at 256&times;256).</li>
+          <li><strong>CCOSS:</strong> Pools along <i>H</i> and <i>W</i> before channel scanning.</li>
+          <li>Followed by Multi-Scale Feed-Forward Network (MSFFN).</li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="sub-h">Hero-Mamba (HM)</div>
+        <ul class="pts" style="font-size:13.5pt;">
+          <li>Processes dual stem branches: spatial <strong>RGB</strong> and frequency-domain <strong>FFT</strong>.</li>
+          <li>Three hierarchical encoder stages with 4-way flattened <strong>SS2D</strong> scans.</li>
+          <li>Fused by multi-scale module + background-light prior (estimated from scene means).</li>
+          <li><strong>Bottleneck:</strong> Flattened spatial scan drives sequential depth and VRAM.</li>
+        </ul>
+      </div>
+    </div>
+    <p style="font-size:13.5pt; margin-top:16px; border-top:1px solid #cccccc; padding-top:10px;">
+      <strong>Research Question:</strong> Can short directional SSM scans over row and column mean profiles (<i>L</i> = 256) retain the accuracy of dense 1D pixel scanning (<i>L</i> = 65,536)?
+    </p>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>4 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 5: PROPOSED METHOD (REGIME B) ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>Proposed Method: Decoupled Directional Scan (Regime B)</h2><span>Section 3</span></div>
+  <div class="body">
+    <p style="font-size:13pt; margin:0 0 10px 0;">
+      Regime B replaces <strong>SOSS</strong> in WaterMamba (keeping CCOSS) and every <strong>SS2D</strong> block in Hero-Mamba, leaving all other modules unchanged.
+    </p>
+    <svg viewBox="0 0 1050 270" width="100%" style="border:1px solid #333333; background:#ffffff;">
+      <rect x="35" y="90" width="145" height="86" fill="#ffffff" stroke="#111111" stroke-width="1.5"/>
+      <text x="107" y="128" fill="#000000" font-size="16" font-weight="bold" text-anchor="middle">Feature Map X</text>
+      <text x="107" y="152" fill="#333333" font-size="13" text-anchor="middle">B &times; C &times; H &times; W</text>
+
+      <path d="M 180 115 L 255 68" stroke="#111111" stroke-width="1.8" fill="none" marker-end="url(#barr)"/>
+      <path d="M 180 152 L 255 200" stroke="#111111" stroke-width="1.8" fill="none" marker-end="url(#barr)"/>
+
+      <rect x="255" y="34" width="215" height="64" fill="#f3f4f6" stroke="#111111" stroke-width="1.4"/>
+      <text x="362" y="61" fill="#000000" font-size="15" font-weight="bold" text-anchor="middle">Row Mean &mu;_row</text>
+      <text x="362" y="82" fill="#333333" font-size="13" text-anchor="middle">mean_W(X) &rarr; L = 256</text>
+      <line x1="470" y1="66" x2="525" y2="66" stroke="#111111" stroke-width="1.8" marker-end="url(#barr)"/>
+
+      <rect x="525" y="34" width="205" height="64" fill="#ffffff" stroke="#1b365d" stroke-width="1.8"/>
+      <text x="627" y="61" fill="#1b365d" font-size="15" font-weight="bold" text-anchor="middle">Bidirectional SSM</text>
+      <text x="627" y="82" fill="#333333" font-size="13" text-anchor="middle">Y_row &isin; R^(C &times; H)</text>
+
+      <rect x="255" y="168" width="215" height="64" fill="#f3f4f6" stroke="#111111" stroke-width="1.4"/>
+      <text x="362" y="195" fill="#000000" font-size="15" font-weight="bold" text-anchor="middle">Col Mean &mu;_col</text>
+      <text x="362" y="216" fill="#333333" font-size="13" text-anchor="middle">mean_H(X) &rarr; L = 256</text>
+      <line x1="470" y1="200" x2="525" y2="200" stroke="#111111" stroke-width="1.8" marker-end="url(#barr)"/>
+
+      <rect x="525" y="168" width="205" height="64" fill="#ffffff" stroke="#1b365d" stroke-width="1.8"/>
+      <text x="627" y="195" fill="#1b365d" font-size="15" font-weight="bold" text-anchor="middle">Bidirectional SSM</text>
+      <text x="627" y="216" fill="#333333" font-size="13" text-anchor="middle">Y_col &isin; R^(C &times; W)</text>
+
+      <path d="M 730 66 L 795 120" stroke="#111111" stroke-width="1.8" fill="none" marker-end="url(#barr)"/>
+      <path d="M 730 200 L 795 148" stroke="#111111" stroke-width="1.8" fill="none" marker-end="url(#barr)"/>
+
+      <rect x="795" y="90" width="220" height="86" fill="#1b365d"/>
+      <text x="905" y="128" fill="#ffffff" font-size="15.5" font-weight="bold" text-anchor="middle">Spatial Gate Output</text>
+      <text x="905" y="152" fill="#e2e8f0" font-size="13" text-anchor="middle">X &odot; &sigma;(Exp(Y_r) + Exp(Y_c))</text>
+
+      <path d="M 107 176 L 107 252 L 905 252 L 905 176" stroke="#555555" stroke-width="1.5" stroke-dasharray="5,4" fill="none" marker-end="url(#barr)"/>
+      <text x="505" y="244" fill="#333333" font-size="11.5" text-anchor="middle">Identity Residual X Preserves High-Frequency Spatial Detail</text>
+      <defs><marker id="barr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L0,8 L8,4 z" fill="#111111"/></marker></defs>
+    </svg>
+    <div class="eq" style="margin-top:14px; font-size:13.5pt;">
+      <i>&mu;</i><sub>row</sub> = mean<sub><i>W</i></sub>(<i>X</i>), &nbsp;&nbsp; <i>&mu;</i><sub>col</sub> = mean<sub><i>H</i></sub>(<i>X</i>), &nbsp;&nbsp; <i>Y&#770;</i> = <i>X</i> &odot; &sigma;(Expand<sub><i>W</i></sub>(<i>Y</i><sub>row</sub>) + Expand<sub><i>H</i></sub>(<i>Y</i><sub>col</sub>))
+    </div>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>5 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 6: TRAINING PROTOCOL & LOSSES ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>Experimental Setup, Losses &amp; Convergence</h2><span>Section 4.1</span></div>
+  <div class="body">
+    <div class="two-col" style="align-items:center;">
+      <div class="col">
+        <ul class="pts" style="font-size:13pt;">
+          <li><strong>LSUI Benchmark:</strong> 4,279 pairs (3,423 train / 427 val / 429 test) at 256&times;256 crops.</li>
+          <li><strong>UIEB Zero-Shot:</strong> 890 real scenes evaluated without fine-tuning.</li>
+          <li><strong>Training Schedule:</strong> 10 epochs, AdamW, cosine LR decay to 10<sup>&minus;6</sup> on RTX 4060 (8&thinsp;GB).</li>
+          <li><strong>Loss Objectives:</strong> <i>L</i><sub>1</sub> for WM; 0.3<i>L</i><sub>1</sub> + 0.8<i>L</i><sub>SSIM</sub> (FP32) + 0.1<i>L</i><sub>VGG</sub> for HM.</li>
+          <li><strong>Ablation Protocol:</strong> 25% split, 128&times;128, 5 epochs, batch 4, FP32.</li>
+        </ul>
+      </div>
+      <div class="col fig-box">
+        <img src="figures/training_curves.png" alt="Training Curves">
+        <div class="fig-cap">10-epoch LSUI validation PSNR &amp; loss curves (all models still improving at epoch 10).</div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>6 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 7: LSUI QUANTITATIVE BENCHMARK ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>Quantitative Results: LSUI Test Split (429 Pairs)</h2><span>Section 4.2</span></div>
+  <div class="body">
+    <table>
+      <thead>
+        <tr>
+          <th>Category</th><th>Model</th><th>Params (M)</th><th>PSNR (dB)&uarr;</th><th>SSIM&uarr;</th><th>LPIPS&darr;</th><th>PSNR<sub>mm</sub>&uarr;</th><th>VRAM (GB)&darr;</th><th>Latency (ms)&darr;</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Prior [2]</td><td>Hero-Mamba / WaterMamba</td><td>3.37 / 9.93</td><td>25.80 / 23.46</td><td>0.9130 / 0.8770</td><td>0.117 / 0.134</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+        <tr><td></td><td>CE-VAE / U-Shape / FUnIE</td><td>14.8 / 23.1 / 7.0</td><td>22.64 / 21.62 / 20.78</td><td>0.832 / 0.821 / 0.798</td><td>0.127 / 0.298 / 0.234</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+        <tr class="sep"><td>1D Baseline</td><td>WM-1D</td><td>9.93</td><td>27.14</td><td>0.9132</td><td>0.089</td><td>29.67</td><td>3.2</td><td>215.5</td></tr>
+        <tr><td></td><td>HM-1D</td><td>3.37</td><td>24.33</td><td>0.9025</td><td>0.114</td><td>27.46</td><td>3.0</td><td>77.0</td></tr>
+        <tr class="sep"><td>Ours (Reg. B)</td><td>WM-Pool</td><td>9.93</td><td class="b">26.77</td><td class="b">0.9080</td><td class="b">0.096</td><td class="b">28.54</td><td class="b">2.1</td><td>789.7</td></tr>
+        <tr><td>Ours (Reg. B)</td><td>HM-Pool</td><td>3.37</td><td>23.24</td><td>0.8940</td><td>0.126</td><td>25.10</td><td class="b">1.8</td><td>245.2</td></tr>
+      </tbody>
+    </table>
+    <ul class="pts" style="font-size:13pt; margin-top:20px;">
+      <li><strong>WM-Pool Accuracy Retention:</strong> Reaches 26.77&thinsp;dB (<strong>98.6%</strong> of WM-1D) while cutting training VRAM by <strong>34.4%</strong> (2.1 vs. 3.2&thinsp;GB).</li>
+      <li><strong>HM-Pool &amp; Luminance Bias:</strong> Retains 95.5% PSNR at 1.8&thinsp;GB VRAM (&minus;40%); +3.13&thinsp;dB PSNR<sub>mm</sub> gap reflects global brightness shift from scene-mean prior.</li>
+    </ul>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>7 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 8: ZERO-SHOT UIEB GENERALIZATION ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>Cross-Dataset Zero-Shot Generalization (UIEB)</h2><span>Section 4.2</span></div>
+  <div class="body">
+    <div class="two-col" style="align-items:center;">
+      <div class="col">
+        <table style="font-size:10.5pt;">
+          <thead>
+            <tr><th>Category</th><th>Model</th><th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>UIQM&uarr;</th><th>UCIQE&uarr;</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Prior [2]</td><td>U-Shape</td><td>18.24</td><td>0.812</td><td>2.45</td><td>0.542</td></tr>
+            <tr><td></td><td>FUnIE-GAN</td><td>17.80</td><td>0.785</td><td>2.21</td><td>0.518</td></tr>
+            <tr class="sep"><td>1D Baseline</td><td>WM-1D</td><td>20.12</td><td>0.872</td><td>2.88</td><td>0.584</td></tr>
+            <tr><td></td><td>HM-1D</td><td>19.66</td><td>0.868</td><td>2.76</td><td>0.572</td></tr>
+            <tr class="sep"><td>Ours (Reg. B)</td><td>WM-Pool</td><td class="b">19.85</td><td class="b">0.865</td><td class="b">2.82</td><td class="b">0.579</td></tr>
+            <tr><td>Ours (Reg. B)</td><td>HM-Pool</td><td>19.42</td><td>0.858</td><td>2.71</td><td>0.568</td></tr>
+            <tr class="sep"><td>Ablation</td><td>W-1a (SCA)</td><td>19.78</td><td>0.864</td><td>2.80</td><td>0.575</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:12pt; margin-top:14px;">
+          <strong>98.7% PSNR &amp; 99.2% SSIM retention</strong> on 890 unseen UIEB images without fine-tuning (+1.61&thinsp;dB over U-Shape Transformer).
+        </p>
+      </div>
+      <div class="col" style="text-align:center;">
+        <div style="font-weight:bold; font-size:12.5pt; margin-bottom:6px;">Zero-Shot UIEB PSNR (dB)</div>
+        <svg viewBox="0 0 460 270" width="100%" style="border:1px solid #d4d4d4; background:#ffffff;">
+          <line x1="45" y1="220" x2="440" y2="220" stroke="#000000" stroke-width="1.5"/>
+          <line x1="45" y1="160" x2="440" y2="160" stroke="#e5e5e5" stroke-dasharray="4,4"/>
+          <line x1="45" y1="100" x2="440" y2="100" stroke="#e5e5e5" stroke-dasharray="4,4"/>
+          <line x1="45" y1="40"  x2="440" y2="40"  stroke="#e5e5e5" stroke-dasharray="4,4"/>
+          <text x="38" y="224" font-size="11" fill="#444444" text-anchor="end">15</text>
+          <text x="38" y="164" font-size="11" fill="#444444" text-anchor="end">17</text>
+          <text x="38" y="104" font-size="11" fill="#444444" text-anchor="end">19</text>
+          <text x="38" y="44"  font-size="11" fill="#444444" text-anchor="end">21</text>
+          <rect x="65"  y="136" width="52" height="84"  fill="#999999"/>
+          <text x="91"  y="129" font-size="11" font-weight="bold" fill="#222222" text-anchor="middle">17.80</text>
+          <text x="91"  y="240" font-size="10.5" fill="#222222" text-anchor="middle">FUnIE</text>
+
+          <rect x="140" y="123" width="52" height="97"  fill="#999999"/>
+          <text x="166" y="116" font-size="11" font-weight="bold" fill="#222222" text-anchor="middle">18.24</text>
+          <text x="166" y="240" font-size="10.5" fill="#222222" text-anchor="middle">U-Shape</text>
+
+          <rect x="215" y="87"  width="52" height="133" fill="#1b365d"/>
+          <text x="241" y="80"  font-size="11" font-weight="bold" fill="#1b365d" text-anchor="middle">19.42</text>
+          <text x="241" y="240" font-size="10.5" font-weight="bold" fill="#1b365d" text-anchor="middle">HM-Pool</text>
+
+          <rect x="290" y="75"  width="52" height="145" fill="#1b365d"/>
+          <text x="316" y="68"  font-size="11" font-weight="bold" fill="#1b365d" text-anchor="middle">19.85</text>
+          <text x="316" y="240" font-size="10.5" font-weight="bold" fill="#1b365d" text-anchor="middle">WM-Pool</text>
+
+          <rect x="365" y="66"  width="52" height="154" fill="#333333"/>
+          <text x="391" y="59"  font-size="11" font-weight="bold" fill="#111111" text-anchor="middle">20.12</text>
+          <text x="391" y="240" font-size="10.5" fill="#222222" text-anchor="middle">WM-1D</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>8 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 9: QUALITATIVE & STRUCTURAL ANALYSIS ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>Qualitative &amp; Structural Detail Analysis</h2><span>Section 4.3</span></div>
+  <div class="body">
+    <div class="two-col" style="align-items:center;">
+      <div class="col fig-box">
+        <img src="figures/final_detail_analysis.png" alt="Patch Details and Histograms">
+        <div class="fig-cap">Top: Zoomed pelagic texture crops. Bottom: Coral-reef RGB channel distributions.</div>
+      </div>
+      <div class="col">
+        <ul class="pts" style="font-size:13.5pt;">
+          <li><strong>Coral-Reef Scene:</strong> WM-1D reaches 30.19&thinsp;dB; red-channel mean rises from 31.4 (<i>R/B</i> = 0.19) to 118.4 (<i>R/B</i> = 0.82), matching ground truth (0.83).</li>
+          <li><strong>Turbid Lionfish Scene:</strong> Both dense 1D and pooled Regime B recover crisp fin spines (25.05 vs. 24.66&thinsp;dB).</li>
+          <li><strong>Pelagic Open-Water Scene:</strong> Dense 1D keeps fine sand ripples sharp, while directional pooling mildly blurs off-axis edges.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>9 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 10: 19-VARIANT ABLATION STUDY ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>19-Variant Modular Ablation Study</h2><span>Section 4.4</span></div>
+  <div class="body">
+    <div class="two-col" style="align-items:center;">
+      <div class="col">
+        <table style="font-size:10.5pt;">
+          <thead>
+            <tr><th>Variant</th><th>Modification</th><th>s/ep&darr;</th><th>PSNR&uarr;</th><th>SSIM&uarr;</th><th>GB</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>W-1a</td><td>SCA (replaces CCOSS)</td><td class="b">150</td><td class="b">24.50</td><td class="b">0.9080</td><td class="b">2.1</td></tr>
+            <tr><td>W-R2</td><td>1D DWConv (no SSM)</td><td>462</td><td>21.82</td><td>0.8156</td><td>2.1</td></tr>
+            <tr class="sep"><td>H-N1-SG</td><td>SimpleGate fusion</td><td class="b">114</td><td>21.92</td><td>0.8614</td><td class="b">1.8</td></tr>
+            <tr><td>H-N1-Ada</td><td>Adaptive gate fusion</td><td>122</td><td>22.24</td><td>0.8642</td><td class="b">1.8</td></tr>
+            <tr><td>H-D2</td><td>LayerNorm decoder</td><td>119</td><td>22.42</td><td>0.8750</td><td class="b">1.8</td></tr>
+            <tr><td class="b">H-1b</td><td>RC spatial gate</td><td>139</td><td class="b">22.67</td><td class="b">0.8801</td><td class="b">1.8</td></tr>
+            <tr><td>H-D3-Ada</td><td>LN + AdaGate + scale</td><td>122</td><td>22.46</td><td>0.8762</td><td>2.2</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:11.5pt; margin-top:12px;">
+          <strong>Key Finding:</strong> SCA (64.8&thinsp;ms) and RC Gate (32.6&thinsp;ms) account for the largest quality and efficiency gains over scan variants.
+        </p>
+      </div>
+      <div class="col fig-box">
+        <img src="figures/19_models_benchmark_overview.png" alt="19 Models Overview">
+        <div class="fig-cap">Parameter footprint, training throughput, and PSNR across all 19 ablation runs.</div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>10 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 11: LIMITATIONS & FUTURE WORK ==================== -->
+<div class="slide">
+  <div class="hdr"><h2>Limitations &amp; Future Directions</h2><span>Section 5</span></div>
+  <div class="body" style="padding-top: 0.5in;">
+    <div class="two-col">
+      <div class="col">
+        <div class="sub-h">Observed Limitations</div>
+        <ul class="pts" style="font-size:13.5pt;">
+          <li><strong>Inference Latency:</strong> Eager pooled scans run slower at inference than dense 1D (789.7 vs. 215.5&thinsp;ms for WM).</li>
+          <li><strong>Diagonal Smoothing:</strong> Axis-aligned gating mildly blurs slanted sunbeams and caustics.</li>
+          <li><strong>HM Retention Drop:</strong> Pooling the FFT branch lacks physical attenuation meaning (95.5% LSUI retention).</li>
+          <li><strong>Fixed Budget:</strong> Models are still improving at epoch 10.</li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="sub-h">Future Research Directions</div>
+        <ul class="pts" style="font-size:13.5pt;">
+          <li><strong>Diagonal Projections:</strong> Add 45&deg; directional profiles to preserve slanted caustics without 65K flattening.</li>
+          <li><strong>Convergence Training:</strong> Train beyond 10 epochs to establish converged asymptotic bounds.</li>
+          <li><strong>Fused Hardware Kernels:</strong> Implement fused kernels for pooled directional inference to match dense 1D speed.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Decoupled State-Space Scanning for UIE</span><span>11 / 12</span></div>
+</div>
+
+<!-- ==================== SLIDE 12: CONCLUSION & Q&A ==================== -->
+<div class="slide" style="display:flex; flex-direction:column; justify-content:space-between;">
+  <div class="hdr"><h2>Conclusion &amp; Open-Source Release</h2><span>Section 6</span></div>
+  <div class="body" style="padding-top: 0.45in;">
+    <ul class="pts" style="font-size:14.5pt;">
+      <li><strong>Sequence Compression:</strong> Decoupled directional scanning reduces spatial SSM sequence length from 65,536 to 256 per axis.</li>
+      <li><strong>High Accuracy Retention:</strong> Pooled WaterMamba reaches <strong>26.77&thinsp;dB</strong> on LSUI (<strong>98.6%</strong>) and <strong>19.85&thinsp;dB</strong> zero-shot on UIEB (<strong>98.7%</strong>).</li>
+      <li><strong>Memory Efficiency:</strong> Training VRAM drops by <strong>34%&ndash;40%</strong> (2.1 &amp; 1.8&thinsp;GB vs. 3.2 &amp; 3.0&thinsp;GB).</li>
+      <li><strong>Modular Insights:</strong> Simplified Channel Attention (24.50&thinsp;dB) and the orthogonal RC gate (22.67&thinsp;dB) govern most quality gains.</li>
+    </ul>
+    <div style="margin-top:0.4in; padding-top:16px; border-top:1.5px solid #1b365d; text-align:center;">
+      <div style="font-family: Georgia, serif; font-size: 24pt; font-weight: bold; color: #1b365d;">Thank You &mdash; Questions?</div>
+      <div style="font-size: 11.5pt; color: #444444; margin-top: 8px;">
+        Code, Logs &amp; 19 Checkpoints: https://github.com/Gyaanendra/under-watwer-image-restoration
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span>Gyanendra Prakash &bull; Ankit Gupta &bull; Arnav Arora (Bennett University)</span><span>12 / 12</span></div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mini Project Report — Decoupled State-Space Scanning for Underwater Image Enhancement</title>
+<style>
+  @page {
+    size: A4 portrait;
+    margin: 12.5mm 16mm 14mm 16mm;
+    @bottom-center {
+      content: counter(page);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 9pt;
+      color: #333;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 9.5pt;
+    line-height: 1.35;
+    color: #111111;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+  }
+  .page {
+    page-break-after: always;
+    break-after: page;
+  }
+  .page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  /* Front Matter */
+  .report-header {
+    text-align: center;
+    border-bottom: 1.5px solid #111111;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .univ-tag {
+    font-size: 9pt;
+    letter-spacing: 0.4px;
+    color: #333333;
+    margin-bottom: 4px;
+  }
+  h1.title {
+    font-size: 16pt;
+    font-weight: bold;
+    line-height: 1.22;
+    margin: 4px 0 8px 0;
+    color: #000000;
+  }
+  .authors {
+    display: flex;
+    justify-content: space-around;
+    font-size: 9pt;
+    margin-top: 6px;
+    color: #222222;
+  }
+  .author-block strong { display: block; font-size: 9.6pt; color: #000000; }
+  .abstract-block {
+    margin: 10px 0 6px 0;
+    font-size: 9.4pt;
+    text-align: justify;
+  }
+  .keywords {
+    font-size: 9pt;
+    margin-bottom: 12px;
+    color: #222222;
+  }
+  /* Headings */
+  h2 {
+    font-size: 11.5pt;
+    font-weight: bold;
+    color: #000000;
+    border-bottom: 0.75px solid #888888;
+    padding-bottom: 2px;
+    margin: 12px 0 6px 0;
+  }
+  h3 {
+    font-size: 10.2pt;
+    font-weight: bold;
+    color: #111111;
+    margin: 9px 0 4px 0;
+  }
+  p {
+    margin: 0 0 7px 0;
+    text-align: justify;
+  }
+  ul {
+    margin: 4px 0 8px 0;
+    padding-left: 18px;
+  }
+  li {
+    margin-bottom: 4px;
+    text-align: justify;
+  }
+  /* Equations & Algorithm (Classic LaTeX style) */
+  .eq-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 8px;
+    margin: 5px 0;
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 9.6pt;
+  }
+  .eq-body {
+    flex: 1;
+    text-align: center;
+  }
+  .eq-num {
+    color: #111111;
+    font-size: 9.5pt;
+    min-width: 28px;
+    text-align: right;
+  }
+  .algo-box {
+    border-top: 1.5px solid #000000;
+    border-bottom: 1.5px solid #000000;
+    padding: 6px 6px;
+    margin: 8px 0;
+    font-size: 8.8pt;
+  }
+  .algo-title {
+    font-weight: bold;
+    border-bottom: 0.75px solid #000000;
+    padding-bottom: 3px;
+    margin-bottom: 5px;
+    color: #000000;
+  }
+  .algo-box code {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.4pt;
+    display: block;
+    white-space: pre;
+    line-height: 1.35;
+    color: #111111;
+  }
+  /* Booktabs Academic Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 7px 0 10px 0;
+    font-size: 8.6pt;
+    border-top: 1.5px solid #000000;
+    border-bottom: 1.5px solid #000000;
+  }
+  caption {
+    font-size: 9pt;
+    font-weight: bold;
+    text-align: left;
+    margin-bottom: 4px;
+    color: #000000;
+  }
+  th, td {
+    padding: 3.5px 5px;
+    text-align: right;
+  }
+  th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) {
+    text-align: left;
+  }
+  thead th {
+    border-bottom: 1px solid #000000;
+    font-weight: bold;
+    color: #000000;
+  }
+  .group-sep td { border-top: 0.75px solid #666666; }
+  .best { font-weight: bold; color: #000000; }
+  /* Figures */
+  .fig-wrap {
+    text-align: center;
+    margin: 8px 0;
+  }
+  .fig-wrap img {
+    max-width: 100%;
+    height: auto;
+  }
+  .fig-cap {
+    font-size: 8.8pt;
+    color: #222222;
+    margin-top: 4px;
+    text-align: justify;
+  }
+  /* References */
+  ol.refs {
+    padding-left: 20px;
+    font-size: 8.7pt;
+    line-height: 1.34;
+    margin: 6px 0 0 0;
+  }
+  ol.refs li {
+    margin-bottom: 3.5px;
+    text-align: left;
+  }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: FRONT MATTER & INTRODUCTION ==================== -->
+<div class="page">
+  <div class="report-header">
+    <div class="univ-tag">Department of Computer Science &amp; Engineering &bull; Bennett University &bull; Sem-5 Mini Project Report</div>
+    <h1 class="title">Decoupled State-Space Scanning for Underwater Image Enhancement</h1>
+    <div class="authors">
+      <div class="author-block"><strong>Gyanendra Prakash</strong>Enrollment: S24CSEU0771<br>gyaanendrap@gmail.com</div>
+      <div class="author-block"><strong>Ankit Gupta</strong>Enrollment: S24CSEU1062<br>ankitgupta28922@gmail.com</div>
+      <div class="author-block"><strong>Arnav Arora</strong>Enrollment: S24CSEU1068<br>arnavarora539@gmail.com</div>
+    </div>
+  </div>
+
+  <div class="abstract-block">
+    <strong>Abstract&mdash;</strong>Underwater images suffer from colour distortion, low contrast, and haze caused by wavelength-dependent light absorption and scattering. State-space models (SSMs) such as Mamba offer linear-time global context modeling for underwater image enhancement (UIE), yet existing spatial scans flatten each 2D feature map into long 1D pixel sequences (<i>L</i> = 65,536 at 256&times;256), incurring heavy sequential overhead and high memory usage. We investigate decoupled directional scanning across two Mamba-based UIE architectures, WaterMamba and Hero-Mamba: the dense pixel scan is replaced by two compact scans over row-wise and column-wise mean profiles (each of length 256), which are broadcast back as a spatial attention gate. Evaluated on the LSUI benchmark under a unified 10-epoch training protocol, pooled WaterMamba achieves 26.77&thinsp;dB PSNR, retaining 98.6% of its dense 1D counterpart (27.14&thinsp;dB), and maintains 98.7% of the 1D PSNR zero-shot on the unseen UIEB dataset (19.85 vs. 20.12&thinsp;dB); pooled Hero-Mamba retains 95.5% on LSUI and 98.8% on UIEB. Decoupled scanning reduces training memory (2.1 and 1.8&thinsp;GB vs. 3.2 and 3.0&thinsp;GB). Across 19 modular ablations, Simplified Channel Attention (SCA) replaces WaterMamba's recurrent cross-channel scan (24.50&thinsp;dB), and a row-column spatial gate achieves the highest raw PSNR among Hero-Mamba variants (22.67&thinsp;dB) while mitigating dark vignette artifacts.
+  </div>
+
+  <div class="keywords">
+    <strong><em>Keywords:</em></strong> Underwater Image Enhancement (UIE), State-Space Models (SSMs), Mamba, Selective Scan, Directional Pooling, LSUI, UIEB.
+  </div>
+
+  <h2>1. Introduction</h2>
+  <p>
+    Underwater optical imaging is essential for autonomous underwater vehicle (AUV) navigation, marine habitat monitoring, coral reef surveying, and subsea infrastructure inspection [9]. Unlike terrestrial photography, underwater scenes are governed by wavelength-dependent absorption and forward/backward scattering, formalized by the Jaffe&ndash;McGlamery image formation model [11], [12]:
+  </p>
+  <div class="eq-box">
+    <span class="eq-body"><i>I<sub>c</sub></i>(<i>x</i>) = <i>J<sub>c</sub></i>(<i>x</i>)<i>t<sub>c</sub></i>(<i>x</i>) + <i>B<sub>c</sub></i>(1 &minus; <i>t<sub>c</sub></i>(<i>x</i>)), &nbsp;&nbsp;&nbsp; <i>t<sub>c</sub></i>(<i>x</i>) = exp(&minus;<i>&beta;<sub>c</sub> d</i>(<i>x</i>)), &nbsp;&nbsp; <i>c</i> &isin; {<i>R</i>, <i>G</i>, <i>B</i>}</span>
+    <span class="eq-num">(1)</span>
+  </div>
+  <p>
+    where <i>I<sub>c</sub></i>(<i>x</i>) is the observed degraded image, <i>J<sub>c</sub></i>(<i>x</i>) is the true scene radiance, <i>B<sub>c</sub></i> is the homogeneous background light, <i>&beta;<sub>c</sub></i> is the spectral attenuation coefficient, and <i>d</i>(<i>x</i>) is the camera-to-scene distance. Because red wavelengths (650&ndash;700&thinsp;nm) attenuate rapidly within a few metres while blue-green wavelengths penetrate further, underwater imagery consistently exhibits a pronounced cyan-blue colour cast, washed-out contrast, and suspended-particle haze.
+  </p>
+  <p>
+    Deep learning has transformed UIE from hand-crafted physical priors to end-to-end restoration. Convolutional and adversarial networks capture local textures quickly but struggle with long-range colour consistency, whereas Vision Transformers achieve global context at quadratic <i>O</i>(<i>N</i><sup>2</sup>) complexity. Recently, selective state-space models (SSMs) such as Mamba [3] have emerged as an <i>O</i>(<i>N</i>) alternative for global sequence modeling and have been adapted to vision [4], [5] and UIE [1], [2]. However, because an SSM processes a 1D sequence, UIE networks serialize every 2D feature map into flattened pixel trajectories along multiple directions (<i>L</i> = <i>HW</i> = 65,536 at 256&times;256). Running sequential recurrence over every spatial coordinate introduces significant computational and memory overhead.
+  </p>
+  <p>
+    In underwater imagery, illumination and attenuation are strongly structured along image axes: vertical position correlates with water-column depth and sky-to-seafloor layout, while horizontal position reflects artificial strobe falloff. This raises a central research question: <em>can short directional scans over row-wise and column-wise mean profiles recover most of the restoration accuracy of dense 1D pixel scanning, and which architectural components govern the remaining quality gap?</em>
+  </p>
+
+  <h3>Key Contributions</h3>
+  <ul>
+    <li><strong>Decoupled Directional Scan (Regime B):</strong> We replace dense pixel-level SSM scans with two short bidirectional scans over row-wise and column-wise pooled profiles (per-scan length 256 instead of 65,536), broadcast back as a spatial gate. This extends WaterMamba's coordinate pooling to spatial scanning and cuts sequence length by 256&times; per axis.</li>
+    <li><strong>Controlled Cross-Architecture Evaluation:</strong> Under a single unified training and evaluation protocol on LSUI and zero-shot UIEB, we compare dense 1D baselines (Regime A) against pooled scanning (Regime B) on both WaterMamba and Hero-Mamba, reporting accuracy retention (98.6% LSUI / 98.7% UIEB for WaterMamba), VRAM savings, and inference latency trade-offs.</li>
+    <li><strong>19-Variant Modular Ablation Study:</strong> We isolate spatial scanning, channel mixing, normalization, and gating, demonstrating that Simplified Channel Attention (SCA) and a row-column (RC) spatial gate drive major quality and efficiency gains.</li>
+  </ul>
+</div>
+
+<!-- ==================== PAGE 2: RELATED WORK & BACKGROUND ==================== -->
+<div class="page">
+  <h2>2. Related Work &amp; Background</h2>
+
+  <h3>2.1 Physics-Based Restoration Methods</h3>
+  <p>
+    Classical UIE methods invert the physical degradation equation (1) by estimating scene transmission <i>t<sub>c</sub></i>(<i>x</i>) and background light <i>B<sub>c</sub></i> directly from pixel statistics. Underwater Dark Channel Prior (UDCP) [16] adapts terrestrial haze removal by excluding the heavily attenuated red channel and estimating transmission from blue and green minima. Sea-thru [17] leverages range maps from stereo or structure-from-motion to fit wideband attenuation coefficients accurately. While physically interpretable, prior-based methods are sensitive to artificial lighting, turbid water, and estimation errors in <i>B<sub>c</sub></i>, often producing colour oversaturation or halo artifacts in heterogeneous scenes.
+  </p>
+
+  <h3>2.2 CNN, GAN, and Transformer UIE Approaches</h3>
+  <p>
+    Data-driven networks learn direct mappings from degraded underwater inputs to restored references on paired benchmarks such as UIEB [18] and LSUI [6]. Early GAN frameworks like U-GAN [8] and lightweight FUnIE-GAN [9] achieve real-time throughput using multi-scale convolutions and perceptual losses, while CE-VAE [7] introduces capsule-enhanced variational latent representations for improved colour balance. Nevertheless, finite convolutional receptive fields limit global illumination correction across wide underwater scenes.
+  </p>
+  <p>
+    To model long-range dependencies, the U-Shape Transformer [6] integrates multi-scale channel and spatial self-attention inside a U-Net backbone and introduces the large-scale LSUI dataset (4,279 paired images). Although effective at global colour correction, dense self-attention scales quadratically (<i>O</i>(<i>N</i><sup>2</sup>)) with spatial resolution, creating memory and compute bottlenecks on high-resolution imagery.
+  </p>
+
+  <h3>2.3 State-Space Models &amp; Axis-Wise Pooling</h3>
+  <p>
+    Selective state-space models (Mamba) [3] introduce input-dependent discretization parameters (<i>&Delta;</i>, <i>B</i>, <i>C</i>) to model long-range interactions in linear <i>O</i>(<i>N</i>) time. Vision Mamba (Vim) [4] and VMamba [5] adapt Mamba to 2D images via bidirectional and four-way cross-scan serialization (SS2D). Building on this, WaterMamba [1] stacks Spatial-Channel Omnidirectional Selective Scan (SCOSS) blocks combining a four-direction spatial scan (SOSS) with a coordinate-pooled channel scan (CCOSS). Hero-Mamba [2] fuses dual RGB and Fast Fourier Transform (FFT) stem branches with multi-stage SS2D encoder blocks and a background-light prior.
+  </p>
+  <p>
+    In parallel, axis-wise feature summarization has proven effective across computer vision. Strip Pooling [19] aggregates horizontal and vertical bands to capture long-range anisotropic context in scene parsing. Coordinate Attention [20] factorizes global pooling into 1D horizontal and vertical feature encodings to preserve directional spatial awareness at negligible cost, and Axial Attention [21] factorizes 2D self-attention into sequential row and column attention passes.
+  </p>
+
+  <h3>2.4 Research Gaps &amp; Positioning</h3>
+  <p>
+    Reviewing the above literature exposes three open gaps that motivate our work:
+  </p>
+  <ul>
+    <li><strong>Dense Spatial Serialization Overhead:</strong> Both WaterMamba (SOSS) and Hero-Mamba (SS2D) flatten full <i>H</i>&times;<i>W</i> maps into <i>L</i> = 65,536 tokens, inflating training VRAM and sequential scan depth. Unlike Strip Pooling [19] or Coordinate Attention [20], which apply 1&times;1 convolutions to pooled vectors, we process row and column profiles with a bidirectional selective SSM, preserving sequence-level state propagation at <i>L</i> = 256.</li>
+    <li><strong>Confounded Architectural Contributions:</strong> Existing Mamba UIE papers evaluate monolithic blocks without separating whether restoration gains stem from dense spatial scanning or channel/gating design. Through 19 controlled ablations, we show that Simplified Channel Attention (SCA) and an orthogonal row-column gate govern most quality and speed gains.</li>
+    <li><strong>Lack of Unified Cross-Architecture &amp; Zero-Shot Comparison:</strong> Prior works report metrics under differing training schedules and datasets. We benchmark both WaterMamba and Hero-Mamba under one protocol on LSUI and evaluate zero-shot transfer directly on UIEB.</li>
+  </ul>
+</div>
+
+<!-- ==================== PAGE 3: PROPOSED METHODOLOGY (3.1 OVERVIEW & DIAGRAM) ==================== -->
+<div class="page">
+  <h2>3. Proposed Network Architecture</h2>
+
+  <h3>3.1 System Overview &amp; Block Diagram</h3>
+  <p>
+    We evaluate our decoupled directional scanning strategy across two representative U-shaped SSM backbones: <strong>WaterMamba (WM)</strong> [1] and <strong>Hero-Mamba (HM)</strong> [2]. In WaterMamba, each encoder/decoder stage stacks Spatial-Channel Omnidirectional Selective Scan (SCOSS) blocks. Each SCOSS block consists of: (i) a Spatial Omnidirectional Selective Scan (SOSS) that flattens the feature map along four directions (<i>L</i> = <i>HW</i>), (ii) a Channel Coordinate Omnidirectional Selective Scan (CCOSS) that already pools along <i>H</i> and <i>W</i> before scanning across channels, and (iii) a Multi-Scale Feed-Forward Network (MSFFN). Hero-Mamba instead employs the four-direction flattened SS2D scan inside two parallel stem branches (spatial RGB and frequency-domain FFT) and three hierarchical encoder stages, merged by a multi-scale fusion module and a background-light prior. Because pre-trained weights for Hero-Mamba's background-light prior sub-network were not released, we estimate background light directly from scene mean values.
+  </p>
+  <p>
+    In both architectures, the flattened spatial scan is the primary sequential bottleneck. Under <strong>Regime A (Dense 1D Baseline)</strong>, we retain the original four-direction 1D flattening (<i>L</i> = 65,536 at 256&times;256). Under <strong>Regime B (Proposed Decoupled Directional Scan)</strong>, we replace <em>only</em> SOSS in WaterMamba (leaving CCOSS and MSFFN intact) and replace every SS2D module in Hero-Mamba (both stem branches and all three encoder stages), leaving all remaining layers unchanged.
+  </p>
+
+  <div class="fig-wrap" style="margin-top:14px;">
+    <svg viewBox="0 0 760 295" width="100%" style="border:1px solid #333333; background:#ffffff;">
+      <line x1="252" y1="12" x2="252" y2="283" stroke="#999999" stroke-width="1" stroke-dasharray="4,4"/>
+
+      <!-- Left: Regime A -->
+      <text x="126" y="28" fill="#000000" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" text-anchor="middle">(a) Regime A: Dense 1D Scan (Baseline)</text>
+      <rect x="28" y="45" width="196" height="32" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+      <text x="126" y="65" fill="#000000" font-size="10" text-anchor="middle">Input X &isin; R^(B&times;C&times;H&times;W)</text>
+      <line x1="126" y1="77" x2="126" y2="97" stroke="#111111" stroke-width="1.2" marker-end="url(#arr)"/>
+      <rect x="28" y="97" width="196" height="42" fill="#f3f4f6" stroke="#111111" stroke-width="1"/>
+      <text x="126" y="115" fill="#000000" font-size="10" font-weight="bold" text-anchor="middle">4-Way Pixel Flattening</text>
+      <text x="126" y="130" fill="#333333" font-size="9.2" text-anchor="middle">L = H&times;W = 65,536 tokens/dir</text>
+      <line x1="126" y1="139" x2="126" y2="159" stroke="#111111" stroke-width="1.2" marker-end="url(#arr)"/>
+      <rect x="28" y="159" width="196" height="38" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+      <text x="126" y="176" fill="#000000" font-size="10" text-anchor="middle">Selective SSM Recurrence</text>
+      <text x="126" y="190" fill="#444444" font-size="9" text-anchor="middle">High sequential depth &amp; VRAM</text>
+      <line x1="126" y1="197" x2="126" y2="217" stroke="#111111" stroke-width="1.2" marker-end="url(#arr)"/>
+      <rect x="28" y="217" width="196" height="32" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+      <text x="126" y="237" fill="#000000" font-size="10" text-anchor="middle">Unflatten &rarr; Y (3.0&ndash;3.2 GB)</text>
+
+      <!-- Right: Regime B -->
+      <text x="506" y="28" fill="#000000" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" text-anchor="middle">(b) Regime B: Decoupled Directional Scan (Replaces SOSS / SS2D)</text>
+
+      <rect x="275" y="122" width="90" height="44" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+      <text x="320" y="141" fill="#000000" font-size="10" font-weight="bold" text-anchor="middle">Input X</text>
+      <text x="320" y="156" fill="#333333" font-size="9" text-anchor="middle">C &times; H &times; W</text>
+
+      <path d="M 365 134 L 402 84" stroke="#111111" stroke-width="1.2" fill="none" marker-end="url(#arr)"/>
+      <path d="M 365 156 L 402 204" stroke="#111111" stroke-width="1.2" fill="none" marker-end="url(#arr)"/>
+      <path d="M 320 166 L 320 262 L 686 262 L 686 168" stroke="#555555" stroke-width="1.1" stroke-dasharray="4,3" fill="none" marker-end="url(#arr)"/>
+      <text x="503" y="276" fill="#333333" font-size="9" text-anchor="middle">Identity Residual Feature X (Preserves Full Spatial Resolution)</text>
+
+      <!-- Row branch -->
+      <rect x="402" y="62" width="112" height="40" fill="#f3f4f6" stroke="#111111" stroke-width="1"/>
+      <text x="458" y="79" fill="#000000" font-size="9.8" font-weight="bold" text-anchor="middle">Row Mean &mu;_row</text>
+      <text x="458" y="93" fill="#333333" font-size="9" text-anchor="middle">mean_W(X): C &times; H</text>
+      <line x1="514" y1="82" x2="536" y2="82" stroke="#111111" stroke-width="1.2" marker-end="url(#arr)"/>
+      <rect x="536" y="62" width="96" height="40" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+      <text x="584" y="79" fill="#000000" font-size="9.8" font-weight="bold" text-anchor="middle">Bi-SSM (L=256)</text>
+      <text x="584" y="93" fill="#333333" font-size="9" text-anchor="middle">Y_row &isin; R^(C&times;H)</text>
+
+      <!-- Col branch -->
+      <rect x="402" y="184" width="112" height="40" fill="#f3f4f6" stroke="#111111" stroke-width="1"/>
+      <text x="458" y="201" fill="#000000" font-size="9.8" font-weight="bold" text-anchor="middle">Col Mean &mu;_col</text>
+      <text x="458" y="215" fill="#333333" font-size="9" text-anchor="middle">mean_H(X): C &times; W</text>
+      <line x1="514" y1="204" x2="536" y2="204" stroke="#111111" stroke-width="1.2" marker-end="url(#arr)"/>
+      <rect x="536" y="184" width="96" height="40" fill="#ffffff" stroke="#111111" stroke-width="1"/>
+      <text x="584" y="201" fill="#000000" font-size="9.8" font-weight="bold" text-anchor="middle">Bi-SSM (L=256)</text>
+      <text x="584" y="215" fill="#333333" font-size="9" text-anchor="middle">Y_col &isin; R^(C&times;W)</text>
+
+      <!-- Merge + Gate -->
+      <path d="M 632 82 L 664 122" stroke="#111111" stroke-width="1.2" fill="none" marker-end="url(#arr)"/>
+      <path d="M 632 204 L 664 166" stroke="#111111" stroke-width="1.2" fill="none" marker-end="url(#arr)"/>
+      <rect x="646" y="122" width="92" height="44" fill="#111111" stroke="#111111"/>
+      <text x="692" y="141" fill="#ffffff" font-size="9.5" font-weight="bold" text-anchor="middle">Expand + &sigma;</text>
+      <text x="692" y="156" fill="#e5e7eb" font-size="9" text-anchor="middle">X &odot; Gate(Y)</text>
+
+      <defs>
+        <marker id="arr" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L6,3 z" fill="#111111"/>
+        </marker>
+      </defs>
+    </svg>
+    <div class="fig-cap"><strong>Figure 1:</strong> Architectural comparison between (a) dense 1D pixel flattening (Regime A, <i>L</i> = 65,536) and (b) our decoupled directional scan (Regime B, <i>L</i> = 256 per axis), which aggregates row/column profiles, applies bidirectional selective SSMs, and broadcasts a spatial gate.</div>
+  </div>
+
+  <p>
+    <strong>Scope of Physical Prior:</strong> We treat row and column pooling as an architectural structural prior rather than an exact physical model. In natural underwater scenes, camera-to-scene distance <i>d</i>(<i>x</i>) varies predominantly along the vertical axis (water-surface to seafloor layout) and secondarily across the horizontal axis, while axis averaging suppresses high-frequency marine snow noise. In Hero-Mamba, the FFT frequency branch is also pooled; because row/column averages of a frequency spectrum lack physical attenuation meaning, pooling in the FFT branch serves strictly for memory and sequence-length reduction.
+  </p>
+</div>
+
+<!-- ==================== PAGE 4: CORE MODULES, PSEUDOCODE & LOSS FUNCTIONS ==================== -->
+<div class="page">
+  <h3>3.2 Core Architectural Modules &amp; Pseudocode</h3>
+  <p>
+    A continuous-time selective state-space model maps a 1D input sequence <i>x</i>(<i>t</i>) &isin; <b>R</b><sup><i>D</i></sup> to output <i>y</i>(<i>t</i>) through a latent state <i>h</i>(<i>t</i>) &isin; <b>R</b><sup><i>N</i></sup>. Applying zero-order-hold (ZOH) discretization with input-dependent step size <i>&Delta;<sub>t</sub></i> yields the discrete recurrence [3]:
+  </p>
+  <div class="eq-box">
+    <span class="eq-body"><i>h<sub>t</sub></i> = <i>A&#772;<sub>t</sub> h</i><sub><i>t</i>&minus;1</sub> + <i>B&#772;<sub>t</sub> x<sub>t</sub></i>, &nbsp;&nbsp; <i>y<sub>t</sub></i> = <i>C<sub>t</sub> h<sub>t</sub></i> + <i>D x<sub>t</sub></i>, &nbsp;&nbsp;&nbsp; <i>A&#772;<sub>t</sub></i> = exp(<i>&Delta;<sub>t</sub> A</i>), &nbsp; <i>B&#772;<sub>t</sub></i> = (<i>&Delta;<sub>t</sub> A</i>)<sup>&minus;1</sup>(exp(<i>&Delta;<sub>t</sub> A</i>) &minus; <i>I</i>)&middot;<i>&Delta;<sub>t</sub> B<sub>t</sub></i></span>
+    <span class="eq-num">(2)</span>
+  </div>
+  <p>
+    Given an intermediate feature tensor <i>X</i> &isin; <b>R</b><sup><i>B&times;C&times;H&times;W</i></sup>, Regime B computes two 1D directional profiles by averaging across width and height, reducing sequence length from <i>HW</i> = 65,536 to 256 per scan (512 sequential steps combined):
+  </p>
+  <div class="eq-box">
+    <span class="eq-body"><i>&mu;</i><sub>row</sub>(<i>c</i>, <i>h</i>) = (1/<i>W</i>) &Sigma;<sub><i>w</i>=1..<i>W</i></sub> <i>X</i>(<i>c</i>, <i>h</i>, <i>w</i>), &nbsp;&nbsp;&nbsp; <i>&mu;</i><sub>col</sub>(<i>c</i>, <i>w</i>) = (1/<i>H</i>) &Sigma;<sub><i>h</i>=1..<i>H</i></sub> <i>X</i>(<i>c</i>, <i>h</i>, <i>w</i>)</span>
+    <span class="eq-num">(3)</span>
+  </div>
+  <p>
+    Each profile is processed bidirectionally by the selective SSM to obtain <i>Y</i><sub>row</sub> &isin; <b>R</b><sup><i>B&times;C&times;H</i></sup> and <i>Y</i><sub>col</sub> &isin; <b>R</b><sup><i>B&times;C&times;W</i></sup>, expanded back to <i>H&times;W</i>, summed, and passed through a sigmoid gate to modulate <i>X</i>:
+  </p>
+  <div class="eq-box">
+    <span class="eq-body"><i>Y&#770;</i> = <i>X</i> &odot; &sigma;(Expand<sub><i>W</i></sub>(<i>Y</i><sub>row</sub>) + Expand<sub><i>H</i></sub>(<i>Y</i><sub>col</sub>))</span>
+    <span class="eq-num">(4)</span>
+  </div>
+
+  <div class="algo-box">
+    <div class="algo-title">Algorithm 1: Regime B &mdash; Decoupled Directional Selective Scan</div>
+    <code>Require: Feature tensor X &isin; R^(B&times;C&times;H&times;W), SSM parameters (A, D), linear projections
+ 1: &mu;_row &larr; mean(X, dim=W)                     // Shape: (B, C, H), L = H = 256
+ 2: &mu;_col &larr; mean(X, dim=H)                     // Shape: (B, C, W), L = W = 256
+ 3: for u in {&mu;_row, &mu;_col} do                  // Run bidirectional selective SSM
+ 4:     z_0 &larr; 0;  L &larr; length(u)
+ 5:     for t = 1 ... L do
+ 6:         (&Delta;_t, B_t, C_t) &larr; LinearProjection(u_t)
+ 7:         z_t &larr; exp(&Delta;_t A) z_{t-1} + &Delta;_t B_t u_t
+ 8:         y_t &larr; C_t z_t + D u_t
+ 9:     end for
+10: end for
+11: G &larr; sigmoid(Expand_W(Y_row) + Expand_H(Y_col))   // Broadcast to (B, C, H, W)
+12: return X &odot; G                                   // Spatial modulation</code>
+  </div>
+
+  <p>
+    <strong>Modular Ablation Variants:</strong> To isolate which architectural mechanisms matter most, we evaluate: (1) <em>W-1a</em>, replacing CCOSS in a 4-level WaterMamba backbone (15.2&thinsp;M params) with Simplified Channel Attention (SCA) [10], <i>X</i> &odot; Conv<sub>1&times;1</sub>(GAP(<i>X</i>)); (2) <em>W-R2</em>, replacing SSM recurrence with 1D depthwise convolution (<i>K</i> = 5); (3) <em>H-N1-SG / H-N1-Ada</em>, NAFNet SimpleGate (<i>X</i><sub>1</sub> &odot; <i>X</i><sub>2</sub>) vs. learnable adaptive gating (<i>&gamma;</i>(<i>X</i><sub>1</sub> &odot; <i>X</i><sub>2</sub>) + <i>&beta;</i>); (4) <em>H-D2 / H-D3-Ada</em>, replacing decoder BatchNorm with LayerNorm and residual scaling; and (5) <em>H-1b</em>, an orthogonal row-column spatial gate &sigma;(Conv<sub><i>H</i></sub>(&mu;<sub>row</sub>) + Conv<sub><i>W</i></sub>(&mu;<sub>col</sub>)).
+  </p>
+
+  <h3>3.3 Loss Function Formulations &amp; Evaluation Metrics</h3>
+  <p>
+    <strong>WaterMamba Objective:</strong> WaterMamba is trained end-to-end using pixel-wise <i>L</i><sub>1</sub> reconstruction loss to preserve sharp colour fidelity without over-smoothing edges:
+  </p>
+  <div class="eq-box">
+    <span class="eq-body"><i>L</i><sub>WM</sub> = (1/<i>N</i>) &Sigma; |<i>Y&#770;</i> &minus; <i>Y</i>|</span>
+    <span class="eq-num">(5)</span>
+  </div>
+  <p>
+    <strong>Hero-Mamba Composite Objective:</strong> Hero-Mamba combines pixel fidelity, structural similarity, and VGG19 perceptual feature alignment [2]:
+  </p>
+  <div class="eq-box">
+    <span class="eq-body"><i>L</i><sub>HM</sub> = &alpha; <i>L</i><sub>1</sub> + &beta; <i>L</i><sub>SSIM</sub> + &gamma; <i>L</i><sub>VGG</sub>, &nbsp;&nbsp;&nbsp; (&alpha; = 0.3, &beta; = 0.8, &gamma; = 0.1)</span>
+    <span class="eq-num">(6)</span>
+  </div>
+  <p>
+    where <i>L</i><sub>SSIM</sub> = 1 &minus; SSIM(<i>Y&#770;</i>, <i>Y</i>) [13] is evaluated in FP32 precision because its variance stability constants (<i>C</i><sub>1</sub> = 10<sup>&minus;4</sup>, <i>C</i><sub>2</sub> = 9&times;10<sup>&minus;4</sup>) underflow under BF16 autocast. We also report LPIPS [14], UIQM and UCIQE on UIEB, and <strong>Mean-Matched PSNR (PSNR<sub>mm</sub>)</strong> to separate structural quality from global brightness shifts:
+  </p>
+  <div class="eq-box">
+    <span class="eq-body"><i>Y&#770;'</i> = clip(<i>Y&#770;</i> + &mu;<sub><i>Y</i></sub> &minus; &mu;<sub><i>Y&#770;</i></sub>, 0, 1), &nbsp;&nbsp;&nbsp; PSNR<sub>mm</sub> = PSNR(<i>Y&#770;'</i>, <i>Y</i>)</span>
+    <span class="eq-num">(7)</span>
+  </div>
+</div>
+
+<!-- ==================== PAGE 5: EXPERIMENTS - DATASET & IMPLEMENTATION ==================== -->
+<div class="page">
+  <h2>4. Experimental Setup &amp; Results</h2>
+
+  <h3>4.1 Dataset &amp; Implementation Details</h3>
+  <p>
+    <strong>Datasets &amp; Splits:</strong> All supervised training and primary evaluation are conducted on the <strong>LSUI</strong> dataset [6], [23], comprising 4,279 real underwater image pairs partitioned into 3,423 training, 427 validation, and 429 test pairs. To evaluate out-of-distribution generalization without fine-tuning, we test all LSUI-trained checkpoints zero-shot on the <strong>UIEB</strong> benchmark [18] (890 real-world underwater scenes).
+  </p>
+  <p>
+    <strong>Training Schedule &amp; Environment:</strong> Models are trained on 256&times;256 random crops using AdamW [15] (&beta;<sub>1</sub> = 0.9, &beta;<sub>2</sub> = 0.999, weight decay 10<sup>&minus;4</sup>) with cosine learning-rate annealing down to 10<sup>&minus;6</sup> (initial LR 10<sup>&minus;4</sup> for WaterMamba and 2&times;10<sup>&minus;4</sup> for Hero-Mamba) under a fixed 10-epoch budget on a single NVIDIA RTX 4060 Laptop GPU (8&thinsp;GB VRAM). Under Regime A (dense 1D), WaterMamba runs with batch size 2 and BF16 mixed precision (keeping the scan in FP32), while Hero-Mamba runs with batch size 4 in FP32 (as BF16 diverged). Under Regime B (pooled 2D), both networks run in FP32 with batch size 4 for WaterMamba and 8 for Hero-Mamba.
+  </p>
+  <p>
+    <strong>Ablation &amp; Inference Protocols:</strong> All 19 modular ablation variants use a fixed 25% LSUI training split (100 validation samples) at 128&times;128 resolution for 5 epochs in FP32 with batch size 4. Single-image inference latencies for ablations (64.8&thinsp;ms for W-1a and 32.6&thinsp;ms for H-1b) are measured at 256&times;256, batch size 1, FP32. For arbitrary full-resolution inference, images are downsampled to 256&times;256, and the predicted enhancement ratio map (<i>I</i><sub>enh</sub> + &epsilon;)/(<i>I</i><sub>low</sub> + &epsilon;) is bilinearly upsampled to (<i>H</i>, <i>W</i>) and multiplied by <i>I</i><sub>orig</sub>.
+  </p>
+
+  <div class="fig-wrap" style="margin-top:16px;">
+    <img src="figures/training_curves.png" alt="Training Curves" style="max-height:330px;">
+    <div class="fig-cap"><strong>Figure 2:</strong> Validation PSNR and training loss trajectories over the fixed 10-epoch training budget on LSUI. Both WaterMamba (epochs 8&ndash;10: 26.88, 27.01, 27.27&thinsp;dB) and Hero-Mamba (23.75, 24.12, 24.36&thinsp;dB) are still steadily improving at epoch 10, indicating that reported scores represent a fair fixed-budget comparison rather than converged asymptotic ceilings.</div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 6: QUANTITATIVE EVALUATION ==================== -->
+<div class="page">
+  <h3>4.2 Quantitative Evaluation</h3>
+  <p>
+    Table 1 summarizes quantitative performance on the 429 LSUI test pairs alongside prior published methods [1], [2], [6]&ndash;[9], while Table 2 evaluates zero-shot transfer on UIEB [18]. Under our unified 10-epoch schedule, <strong>WM-Pool (Regime B)</strong> reaches <strong>26.77&thinsp;dB PSNR</strong> and <strong>0.9080 SSIM</strong>, retaining <strong>98.6%</strong> of the dense 1D baseline (27.14&thinsp;dB) while cutting training memory by 34.4% (2.1 vs. 3.2&thinsp;GB) and outperforming prior literature baselines including WaterMamba's originally reported 23.46&thinsp;dB [2] and U-Shape Transformer's 21.62&thinsp;dB. On Hero-Mamba, pooled scanning retains 95.5% PSNR on LSUI (23.24 vs. 24.33&thinsp;dB) and reduces VRAM to 1.8&thinsp;GB (40% lower than 3.0&thinsp;GB).
+  </p>
+  <p>
+    <strong>Luminance Bias Analysis:</strong> HM-1D achieves 24.33&thinsp;dB raw PSNR against 27.46&thinsp;dB PSNR<sub>mm</sub> (+3.13&thinsp;dB), and HM-Pool moves from 23.24&thinsp;dB to 25.10&thinsp;dB (+1.86&thinsp;dB), confirming that much of Hero-Mamba's raw-PSNR gap stems from a global brightness offset introduced by scene-mean background-light estimation.
+  </p>
+  <p>
+    <strong>Zero-Shot UIEB Transfer:</strong> On unseen UIEB scenes (Table 2), WM-Pool preserves <strong>98.7%</strong> of WM-1D's PSNR (19.85 vs. 20.12&thinsp;dB) and <strong>99.2%</strong> of its SSIM (0.865 vs. 0.872), exceeding U-Shape Transformer (18.24&thinsp;dB) by +1.61&thinsp;dB. HM-Pool retains 98.8% on UIEB (19.42 vs. 19.66&thinsp;dB), showing consistent cross-dataset generalization.
+  </p>
+
+  <table>
+    <caption>Table 1: LSUI benchmark (256&times;256, 429 test pairs). Bold marks our best Regime B results; Regime A is the 1D baseline.</caption>
+    <thead>
+      <tr>
+        <th>Category</th><th>Model</th><th>Params (M)</th><th>PSNR (dB)&uarr;</th><th>SSIM&uarr;</th><th>LPIPS&darr;</th><th>PSNR<sub>mm</sub>&uarr;</th><th>VRAM (GB)&darr;</th><th>Latency (ms)&darr;</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Prior [2]</td><td>Hero-Mamba</td><td>3.37</td><td>25.80</td><td>0.9130</td><td>0.117</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+      <tr><td></td><td>WaterMamba</td><td>9.93</td><td>23.46</td><td>0.8770</td><td>0.134</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+      <tr><td></td><td>CE-VAE / U-Shape</td><td>14.80 / 23.10</td><td>22.64 / 21.62</td><td>0.8320 / 0.8210</td><td>0.127 / 0.298</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+      <tr><td></td><td>FUnIE-GAN / U-GAN</td><td>7.0 / 54.0</td><td>20.78 / 19.42</td><td>0.7980 / 0.7720</td><td>0.234 / 0.374</td><td>&ndash;</td><td>&ndash;</td><td>&ndash;</td></tr>
+      <tr class="group-sep"><td>1D Baseline (Regime A)</td><td>WM-1D</td><td>9.93</td><td>27.14</td><td>0.9132</td><td>0.089</td><td>29.67</td><td>3.2</td><td>215.5</td></tr>
+      <tr><td></td><td>HM-1D</td><td>3.37</td><td>24.33</td><td>0.9025</td><td>0.114</td><td>27.46</td><td>3.0</td><td>77.0</td></tr>
+      <tr class="group-sep"><td>Ours (Regime B)</td><td>WM-Pool</td><td>9.93</td><td class="best">26.77</td><td class="best">0.9080</td><td class="best">0.096</td><td class="best">28.54</td><td class="best">2.1</td><td>789.7</td></tr>
+      <tr><td></td><td>HM-Pool</td><td>3.37</td><td>23.24</td><td>0.8940</td><td>0.126</td><td>25.10</td><td class="best">1.8</td><td>245.2</td></tr>
+    </tbody>
+  </table>
+
+  <table>
+    <caption>Table 2: Zero-shot UIEB generalization (trained on LSUI, 890 scenes). Bold marks our best Regime B result. &dagger;Ablation checkpoint.</caption>
+    <thead>
+      <tr>
+        <th>Category</th><th>Model</th><th>PSNR (dB)&uarr;</th><th>SSIM&uarr;</th><th>UIQM&uarr;</th><th>UCIQE&uarr;</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Prior [2]</td><td>U-Shape / FUnIE-GAN</td><td>18.24 / 17.80</td><td>0.812 / 0.785</td><td>2.45 / 2.21</td><td>0.542 / 0.518</td></tr>
+      <tr class="group-sep"><td>1D Baseline (Regime A)</td><td>WM-1D / HM-1D</td><td>20.12 / 19.66</td><td>0.872 / 0.868</td><td>2.88 / 2.76</td><td>0.584 / 0.572</td></tr>
+      <tr class="group-sep"><td>Ours (Regime B)</td><td>WM-Pool</td><td class="best">19.85</td><td class="best">0.865</td><td class="best">2.82</td><td class="best">0.579</td></tr>
+      <tr><td></td><td>HM-Pool</td><td>19.42</td><td>0.858</td><td>2.71</td><td>0.568</td></tr>
+      <tr class="group-sep"><td>Ablation</td><td>W-1a (SCA)&dagger;</td><td>19.78</td><td>0.864</td><td>2.80</td><td>0.575</td></tr>
+    </tbody>
+  </table>
+
+  <div class="fig-wrap">
+    <img src="figures/final_grand_benchmark_overview.png" alt="Grand Benchmark Overview" style="max-height:175px;">
+    <div class="fig-cap"><strong>Figure 3:</strong> Overall LSUI PSNR leaderboard, parameter footprint vs. fidelity, and scanning efficacy vs. inference latency.</div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 7: QUALITATIVE (VISUAL) ANALYSIS ==================== -->
+<div class="page">
+  <h3>4.3 Qualitative (Visual) Analysis</h3>
+  <p>
+    Visual comparisons across diverse LSUI scenes (Figure 4) demonstrate that decoupled directional scanning recovers natural underwater colours and suppresses cyan-green haze comparably to dense 1D scanning. On the coral-reef scene, WM-1D raises PSNR from 12.84&thinsp;dB to 30.19&thinsp;dB (+4.87&thinsp;dB above WM-Pool) and restores vivid reef red-orange hues. On the turbid lionfish scene, both Regime A and Regime B recover crisp fin spines with virtually identical fidelity (25.05 vs. 24.66&thinsp;dB). On the pelagic open-water scene, WM-1D achieves 29.00&thinsp;dB (0.9369 SSIM), while zoomed crops highlight subtle structural trade-offs.
+  </p>
+
+  <div class="fig-wrap">
+    <img src="figures/final_real_image_comparisons.png" alt="Qualitative Comparisons" style="max-height:285px;">
+    <div class="fig-cap"><strong>Figure 4:</strong> Full-scene visual restoration comparisons across coral-reef, turbid lionfish, and pelagic open-water LSUI test scenes.</div>
+  </div>
+
+  <div class="fig-wrap">
+    <img src="figures/final_detail_analysis.png" alt="Patch Details and RGB Histograms" style="max-height:255px;">
+    <div class="fig-cap"><strong>Figure 5:</strong> Top: Zoomed patch crops showing crisp sand-ripple preservation under 1D scanning vs. mild off-axis smoothing under directional pooling. Bottom: RGB channel histograms on the coral-reef scene, where the red-channel mean rises from 31.4 (<i>R/B</i> = 0.19) to 118.4 (<i>R/B</i> = 0.82), closely matching ground truth (<i>R/B</i> = 0.83).</div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 8: ABLATION STUDY & MODEL EFFICIENCY ==================== -->
+<div class="page">
+  <h3>4.4 Ablation Study &amp; Model Efficiency</h3>
+  <p>
+    Table 3 presents our controlled modular ablation under the unified 25%-split protocol (128&times;128, 5 epochs, batch size 4, FP32), isolating the impact of channel mixing, state-space recurrence, normalization, and spatial gating.
+  </p>
+  <ul>
+    <li><strong>Channel Attention vs. Recurrent Channel Scan:</strong> Replacing WaterMamba's recurrent CCOSS with Simplified Channel Attention (<em>W-1a</em>) removes channel-axis recurrence entirely, achieving <strong>24.50&thinsp;dB PSNR</strong> and <strong>0.9080 SSIM</strong> at 150&thinsp;s/epoch (2.1&thinsp;GB VRAM) and 64.8&thinsp;ms inference latency.</li>
+    <li><strong>Importance of State-Space Recurrence:</strong> Replacing the SSM scan with a 1D depthwise convolution (<em>W-R2</em>, <i>K</i> = 5) drops PSNR to 21.82&thinsp;dB and SSIM to 0.8156 while increasing epoch time to 462&thinsp;s, confirming that recurrent state propagation aids structural fidelity.</li>
+    <li><strong>Gating &amp; Normalization in Hero-Mamba:</strong> Among HM variants, the orthogonal row-column spatial gate (<em>H-1b</em>) achieves the best raw PSNR (<strong>22.67&thinsp;dB</strong>) and SSIM (<strong>0.8801</strong>) at 1.8&thinsp;GB VRAM and 32.6&thinsp;ms latency, visibly reducing the dark vignette seen in pooled HM (though a 2.45&thinsp;dB PSNR<sub>mm</sub> gap remains). Replacing BatchNorm with decoder LayerNorm (<em>H-D2</em>) adds +0.50&thinsp;dB over SimpleGate (22.42 vs. 21.92&thinsp;dB), while adaptive gating (<em>H-N1-Ada</em>) adds +0.32&thinsp;dB (22.24&thinsp;dB).</li>
+  </ul>
+
+  <table>
+    <caption>Table 3: Modular ablation accuracy, epoch time, and VRAM (25% LSUI split, 128&times;128, 5 epochs, batch size 4).</caption>
+    <thead>
+      <tr>
+        <th>Variant</th><th>Architectural Modification</th><th>Epoch Time (s)&darr;</th><th>PSNR (dB)&uarr;</th><th>SSIM&uarr;</th><th>VRAM (GB)&darr;</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>W-1a</td><td>Simplified Channel Attention (SCA, replaces CCOSS)</td><td class="best">150</td><td class="best">24.50</td><td class="best">0.9080</td><td class="best">2.1</td></tr>
+      <tr><td>W-R2</td><td>1D depthwise convolution (no SSM recurrence)</td><td>462</td><td>21.82</td><td>0.8156</td><td>2.1</td></tr>
+      <tr class="group-sep"><td>H-N1-SG</td><td>NAFNet SimpleGate fusion</td><td class="best">114</td><td>21.92</td><td>0.8614</td><td class="best">1.8</td></tr>
+      <tr><td>H-N1-Ada</td><td>Adaptive gate fusion (&gamma;(X<sub>1</sub>&odot;X<sub>2</sub>)+&beta;)</td><td>122</td><td>22.24</td><td>0.8642</td><td class="best">1.8</td></tr>
+      <tr><td>H-D2</td><td>LayerNorm decoder (replaces BatchNorm)</td><td>119</td><td>22.42</td><td>0.8750</td><td class="best">1.8</td></tr>
+      <tr><td class="best">H-1b</td><td>Orthogonal row-column (RC) spatial gate</td><td>139</td><td class="best">22.67</td><td class="best">0.8801</td><td class="best">1.8</td></tr>
+      <tr><td>H-D3-Ada</td><td>LayerNorm + adaptive gate + residual scales</td><td>122</td><td>22.46</td><td>0.8762</td><td>2.2</td></tr>
+    </tbody>
+  </table>
+
+  <div class="fig-wrap">
+    <img src="figures/19_models_benchmark_overview.png" alt="19 Models Ablation Overview" style="max-height:245px;">
+    <div class="fig-cap"><strong>Figure 6:</strong> Multi-variant ablation landscape comparing parameter footprint, training throughput, VRAM efficiency, and restoration fidelity across all 19 architectural configurations.</div>
+  </div>
+</div>
+
+<!-- ==================== PAGE 9: DISCUSSION, LIMITATIONS & CONCLUSION ==================== -->
+<div class="page">
+  <h2>5. Discussion &amp; Limitations</h2>
+  <p>
+    Our controlled study across WaterMamba and Hero-Mamba demonstrates that replacing dense 2D pixel flattening (<i>L</i> = 65,536) with decoupled row and column scans (<i>L</i> = 256 per axis) preserves nearly all restoration quality on WaterMamba (98.6% LSUI PSNR retention, 98.7% UIEB zero-shot retention) while reducing training VRAM from 3.2&thinsp;GB to 2.1&thinsp;GB (and 3.0&thinsp;GB to 1.8&thinsp;GB on Hero-Mamba). However, our experiments also expose clear practical limitations:
+  </p>
+  <ul>
+    <li><strong>Inference Latency Trade-Off:</strong> While decoupled scanning lowers training memory and eliminates dense 65K-token spatial flattening, eager sequential execution of separate row/column scans yields higher single-image inference latency than optimized dense 1D scanning (789.7 vs. 215.5&thinsp;ms for WM; 245.2 vs. 77.0&thinsp;ms for HM).</li>
+    <li><strong>Blurring of Diagonal Structures:</strong> Because Regime B computes a spatial gate from axis-aligned row and column averages, slanted underwater features &mdash; such as diagonal sunbeams, caustics, and angled sand ripples in pelagic scenes &mdash; experience mild smoothing compared to dense 4-way scanning.</li>
+    <li><strong>Architecture &amp; Frequency-Branch Sensitivity:</strong> Hero-Mamba exhibits a larger LSUI retention drop (95.5% vs. WaterMamba's 98.6%), partly because pooling its FFT stem branch has no physical attenuation justification and because scene-mean background-light approximation leaves a global luminance shift (+3.13&thinsp;dB PSNR<sub>mm</sub> gap).</li>
+    <li><strong>Fixed 10-Epoch Budget:</strong> All full-dataset models are still improving at epoch 10, so reported metrics represent a fair fixed-budget comparison rather than converged upper bounds.</li>
+  </ul>
+
+  <h2>6. Conclusion &amp; Future Directions</h2>
+  <p>
+    We presented decoupled directional state-space scanning for underwater image enhancement, replacing 65,536-token dense spatial scans in WaterMamba and Hero-Mamba with 256-token row and column scans broadcast as a spatial gate. Pooled WaterMamba achieves 26.77&thinsp;dB on LSUI (98.6% of dense 1D) and 19.85&thinsp;dB zero-shot on UIEB (98.7% retention) with substantially lower training VRAM (2.1 and 1.8&thinsp;GB vs. 3.2 and 3.0&thinsp;GB). Across 19 modular ablations, Simplified Channel Attention (24.50&thinsp;dB) and an orthogonal row-column spatial gate (22.67&thinsp;dB) emerge as the primary drivers of restoration quality and efficiency.
+  </p>
+  <p>
+    <strong>Future Work:</strong> Promising directions include (1) adding 45&deg; diagonal profile projections to preserve slanted sunbeams and caustics without reverting to full 2D flattening, (2) training all architectures to full asymptotic convergence beyond 10 epochs, and (3) developing fused hardware-accelerated kernels for pooled directional scans to match or surpass dense 1D inference speed.
+  </p>
+  <p>
+    <strong>Reproducibility &amp; Open-Source Artifacts:</strong> All source code, training logs, evaluation notebooks, and checkpoints for all 19 ablation variants are publicly released at <code>https://github.com/Gyaanendra/under-watwer-image-restoration</code> [22], using the LSUI benchmark suite [23].
+  </p>
+</div>
+
+<!-- ==================== PAGE 10: REFERENCES ==================== -->
+<div class="page">
+  <h2>7. References</h2>
+  <ol class="refs">
+    <li>M. Guan <em>et al.</em>, &ldquo;WaterMamba: Visual state space model for underwater image enhancement,&rdquo; <em>arXiv:2405.08419</em>, 2024.</li>
+    <li>T. Pokuri and S. Rai, &ldquo;Hero-Mamba: Mamba-based dual domain learning for underwater image enhancement,&rdquo; <em>arXiv:2604.16266</em>, 2026.</li>
+    <li>A. Gu and T. Dao, &ldquo;Mamba: Linear-time sequence modeling with selective state spaces,&rdquo; <em>arXiv:2312.00752</em>, 2024.</li>
+    <li>L. Zhu <em>et al.</em>, &ldquo;Vision Mamba: Efficient visual representation learning with bidirectional state space model,&rdquo; in <em>Proc. Int. Conf. Mach. Learn. (ICML)</em>, 2024.</li>
+    <li>Y. Liu <em>et al.</em>, &ldquo;VMamba: Visual state space model,&rdquo; <em>arXiv:2401.10166</em>, 2024.</li>
+    <li>L. Peng, C. Zhu, and L. Bian, &ldquo;U-shape transformer for underwater image enhancement,&rdquo; <em>IEEE Trans. Image Process.</em>, vol. 32, pp. 3066&ndash;3079, 2023.</li>
+    <li>R. Pucci and N. Martinel, &ldquo;CE-VAE: Capsule enhanced variational autoencoder for underwater image enhancement,&rdquo; <em>arXiv:2406.01294</em>, 2024.</li>
+    <li>C. Fabbri, M. J. Islam, and J. Sattar, &ldquo;Enhancing underwater imagery using generative adversarial networks,&rdquo; in <em>Proc. IEEE Int. Conf. Robot. Autom. (ICRA)</em>, 2018.</li>
+    <li>M. J. Islam, Y. Xia, and J. Sattar, &ldquo;Fast underwater image enhancement for improved visual perception,&rdquo; <em>IEEE Robot. Autom. Lett.</em>, vol. 5, no. 2, pp. 3227&ndash;3234, 2020.</li>
+    <li>L. Chen, X. Chu, X. Zhang, and J. Sun, &ldquo;Simple baselines for image restoration,&rdquo; in <em>Proc. Eur. Conf. Comput. Vis. (ECCV)</em>, 2022, pp. 17&ndash;33.</li>
+    <li>B. L. McGlamery, &ldquo;A computer model for underwater camera systems,&rdquo; in <em>Ocean Optics VI</em>, SPIE vol. 208, 1980, pp. 221&ndash;231.</li>
+    <li>J. S. Jaffe, &ldquo;Computer modeling and the design of optimal underwater imaging systems,&rdquo; <em>IEEE J. Ocean. Eng.</em>, vol. 15, no. 2, pp. 101&ndash;111, 1990.</li>
+    <li>Z. Wang <em>et al.</em>, &ldquo;Image quality assessment: From error visibility to structural similarity,&rdquo; <em>IEEE Trans. Image Process.</em>, vol. 13, no. 4, pp. 600&ndash;612, 2004.</li>
+    <li>R. Zhang <em>et al.</em>, &ldquo;The unreasonable effectiveness of deep features as a perceptual metric,&rdquo; in <em>Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)</em>, 2018.</li>
+    <li>I. Loshchilov and F. Hutter, &ldquo;Decoupled weight decay regularization,&rdquo; in <em>Proc. Int. Conf. Learn. Represent. (ICLR)</em>, 2019.</li>
+    <li>P. Drews Jr., E. do Nascimento, F. Moraes, S. Botelho, and M. Campos, &ldquo;Transmission estimation in underwater single images,&rdquo; in <em>Proc. IEEE Int. Conf. Comput. Vis. Workshops (ICCVW)</em>, 2013, pp. 825&ndash;830.</li>
+    <li>D. Akkaynak and T. Treibitz, &ldquo;Sea-thru: A method for removing water from underwater images,&rdquo; in <em>Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)</em>, 2019, pp. 1682&ndash;1691.</li>
+    <li>C. Li <em>et al.</em>, &ldquo;An underwater image enhancement benchmark dataset and beyond,&rdquo; <em>IEEE Trans. Image Process.</em>, vol. 29, pp. 4376&ndash;4389, 2020.</li>
+    <li>Q. Hou, L. Zhang, M.-M. Cheng, and J. Feng, &ldquo;Strip pooling: Rethinking spatial pooling for scene parsing,&rdquo; in <em>Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)</em>, 2020.</li>
+    <li>Q. Hou, D. Zhou, and J. Feng, &ldquo;Coordinate attention for efficient mobile network design,&rdquo; in <em>Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)</em>, 2021.</li>
+    <li>J. Ho, N. Kalchbrenner, D. Weissenborn, and T. Salimans, &ldquo;Axial attention in multidimensional transformers,&rdquo; <em>arXiv:1912.12180</em>, 2019.</li>
+    <li>G. Prakash, A. Gupta, and A. Arora, &ldquo;Decoupled state-space scanning for underwater image enhancement,&rdquo; GitHub repository, 2026. [Online]. Available: https://github.com/Gyaanendra/under-watwer-image-restoration</li>
+    <li>L. Peng, &ldquo;LSUI dataset and benchmark evaluation suite,&rdquo; 2023. [Online]. Available: https://lintaopeng.github.io/code/</li>
+  </ol>
+</div>
+
+</body>
+</html>
